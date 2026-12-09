@@ -103,7 +103,7 @@ input:focus,select:focus{outline:none;border-color:#e5a51d;background:#fffdf8}
     <button type="button" class="btn btn-accent" id="addRoundBtn" onclick="app.addRound()">+ 차수 추가</button>
   </div>
   <div id="rounds"></div>
-  <button type="button" class="btn btn-accent full" id="addRoundBottomBtn" onclick="app.addRound()">+ 다음 차수 추가 (2차, 3차, 5차 이상...)</button>
+  <button type="button" class="btn btn-accent full" id="addRoundBottomBtn" onclick="app.addRound()">+ 다음 차수 추가 (2차 3차 이상...)</button>
   <div class="status-msg" id="roundStatus"></div>
 </section>
 
@@ -564,35 +564,46 @@ window.app = (function () {
     ta.remove();
   }
 
-  function copy() {
-    var txt = byId("preview").textContent;
+  function copyTextOnly(txt, msg) {
     if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(txt).then(function () {
-        showMsg("actionStatus", "정산 문구를 복사했습니다. 카카오톡에 붙여넣으세요.");
+        if (msg) showMsg("actionStatus", msg);
       }).catch(function () {
-        copyStr(txt, "정산 문구를 복사했습니다. 카카오톡에 붙여넣으세요.");
+        copyStr(txt, msg);
       });
     } else {
-      copyStr(txt, "정산 문구를 복사했습니다. 카카오톡에 붙여넣으세요.");
+      copyStr(txt, msg);
     }
+  }
+
+  function copy() {
+    var txt = byId("preview").textContent;
+    copyTextOnly(txt, "정산 문구를 복사했습니다. 카카오톡에 붙여넣으세요.");
+  }
+
+  function isMobileDevice() {
+    return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "");
   }
 
   function sendKakao() {
     var txt = byId("preview").textContent;
-    copyStr(txt, "");
-    if (navigator.share) {
-      navigator.share({ text: txt }).catch(function () {});
+    copyTextOnly(txt, "");
+
+    if (isMobileDevice()) {
+      if (navigator.share) {
+        navigator.share({ text: txt }).catch(function () {
+          showMsg("actionStatus", "문구를 복사했습니다. 카카오톡 채팅방에 붙여넣어 보내세요.");
+        });
+        return;
+      }
+      showMsg("actionStatus", "문구를 복사했습니다. 카카오톡 앱에서 붙여넣어 보내세요.");
       return;
     }
-    if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(function () {
-        showMsg("actionStatus", "문구를 복사했습니다. 카카오톡 채팅방에 붙여넣어 보내세요.");
-      }).catch(function () {
-        copyStr(txt, "문구를 복사했습니다. 카카오톡 채팅방에 붙여넣어 보내세요.");
-      });
-    } else {
-      showMsg("actionStatus", "문구를 복사했습니다. 카카오톡 채팅방에 붙여넣어 보내세요.");
-    }
+
+    showMsg("actionStatus", "PC 클립보드에 문구를 복사했습니다. 카카오톡 PC 채팅방에서 Ctrl+V로 붙여넣어 보내세요.");
+    try {
+      window.location.href = "kakaotalk://";
+    } catch (e) {}
   }
 
   function reset() {
