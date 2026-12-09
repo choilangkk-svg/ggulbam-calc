@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f4b942">
-<title>모임 N빵 정산 계산기</title>
+<title>모임 N비 정산 계산기 (만든이 꿀밤 저기)</title>
 <style>
 :root{font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;color:#222;background:#f6f6f4}
 *{box-sizing:border-box}
 body{margin:0;padding:16px;max-width:560px;margin:auto;padding-bottom:44px}
-h1{font-size:22px;margin:6px 0 12px}
+h1{font-size:21px;margin:6px 0 12px;line-height:1.35}
+.maker-sub{font-size:12px;font-weight:600;color:#666}
 .panel{background:#fff;border:1px solid #e5e5e5;border-radius:18px;padding:15px;margin:11px 0;box-shadow:0 2px 8px #00000008}
 .panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
 label{font-weight:700;font-size:14px;display:block;margin-bottom:8px}
@@ -56,7 +57,7 @@ input:focus,select:focus{outline:none;border-color:#e5a51d;background:#fffdf8}
 </style>
 </head>
 <body>
-<h1>💰 모임 N빵 정산 계산기</h1>
+<h1>💰 모임 N비 정산 계산기 <span class="maker-sub">(만든이 꿀밤 저기)</span></h1>
 
 <section class="panel">
   <label>모임 기본 정보</label>
@@ -82,7 +83,7 @@ input:focus,select:focus{outline:none;border-color:#e5a51d;background:#fffdf8}
       <option value="floor">절사</option>
     </select>
   </div>
-  <p class="note">1원·10원·100원 단위로 올림 또는 절사가 적용됩니다. 받을 돈은 주는 사람(비결제자)의 낼 돈 합산 기준으로 계산되며, 결제자 N비는 결제액에서 받을 돈 합산을 뺀 금액으로 적용됩니다.</p>
+  <p class="note">1원·10원·100원 단위로 올림 또는 절사가 적용됩니다. 비결제자·부족결제자가 낼 돈 합산 기준으로 받을 돈이 계산되며, 결제자 N비는 본인 부담액(baseOwe) 기준으로 정확히 표시됩니다.</p>
 </section>
 
 <section class="panel">
@@ -438,17 +439,18 @@ window.app = (function () {
     list.forEach(function (m) {
       var p = paid[m] || 0;
       var o = baseOwe[m] || 0;
-      var isPayer = p > 0;
       var giveAmt = 0;
-      if (!isPayer) {
+      if (p === 0) {
         giveAmt = Math.max(0, o);
+        giversPayTotal += giveAmt;
+      } else if (p < o) {
+        giveAmt = Math.max(0, o - p);
         giversPayTotal += giveAmt;
       }
       memberStates[m] = {
         name: m,
         paid: p,
         baseOwe: o,
-        isPayer: isPayer,
         giveAmt: giveAmt
       };
     });
@@ -457,8 +459,8 @@ window.app = (function () {
     var payerRawReceive = {};
     list.forEach(function (m) {
       var st = memberStates[m];
-      if (st.isPayer) {
-        var rawRec = Math.max(0, st.paid - st.baseOwe);
+      if (st.paid > st.baseOwe) {
+        var rawRec = st.paid - st.baseOwe;
         payerRawReceive[m] = rawRec;
         payersReceiveTotal += rawRec;
       } else {
@@ -468,24 +470,22 @@ window.app = (function () {
 
     var mLines = list.length ? list.map(function (m) {
       var st = memberStates[m];
-      if (!st.isPayer) {
-        return "• " + m + ": N비 " + fmt(st.giveAmt) + "원 / 낼 돈 " + fmt(st.giveAmt) + "원";
+      if (st.paid === 0) {
+        return "• " + m + ": N비 " + fmt(st.baseOwe) + "원 / 낼 돈 " + fmt(st.baseOwe) + "원";
       }
 
       var rawRec = payerRawReceive[m] || 0;
-      var finalReceive = rawRec;
-      if (payersReceiveTotal > 0 && giversPayTotal > 0) {
-        finalReceive = roundAmt((rawRec / payersReceiveTotal) * giversPayTotal);
-      }
-
-      var payerNbi = Math.max(0, st.paid - finalReceive);
-      if (finalReceive > 0) {
-        return "• " + m + ": N비 " + fmt(payerNbi) + "원 / 지출 " + fmt(st.paid) + "원 → 받을 돈 " + fmt(finalReceive) + "원";
+      if (rawRec > 0) {
+        var finalReceive = rawRec;
+        if (payersReceiveTotal > 0 && giversPayTotal > 0) {
+          finalReceive = roundAmt((rawRec / payersReceiveTotal) * giversPayTotal);
+        }
+        return "• " + m + ": N비 " + fmt(st.baseOwe) + "원 / 지출 " + fmt(st.paid) + "원 → 받을 돈 " + fmt(finalReceive) + "원";
       } else if (st.paid < st.baseOwe) {
         var needPay = st.baseOwe - st.paid;
         return "• " + m + ": N비 " + fmt(st.baseOwe) + "원 / 지출 " + fmt(st.paid) + "원 → 낼 돈 " + fmt(needPay) + "원";
       } else {
-        return "• " + m + ": N비 " + fmt(payerNbi) + "원 / 지출 " + fmt(st.paid) + "원 → 정산 완료(0원)";
+        return "• " + m + ": N비 " + fmt(st.baseOwe) + "원 / 지출 " + fmt(st.paid) + "원 → 정산 완료(0원)";
       }
     }) : ["• 정산 내역이 없습니다."];
 
