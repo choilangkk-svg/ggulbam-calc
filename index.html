@@ -110,7 +110,7 @@ input:focus,select:focus{outline:none;border-color:#e5a51d;background:#fffdf8}
   </div>
   <div class="row-2" style="margin-bottom:8px">
     <input id="meetDate" type="date" oninput="app.preview()">
-    <input id="meetTitle" type="text" placeholder="모임명 (예: 번개 정산)" oninput="app.preview()">
+    <input id="meetTitle" type="text" placeholder="모임명 (예:수원 모임 정산)" oninput="app.preview()">
   </div>
   <input id="account" class="full" type="text" placeholder="입금 계좌번호 (예: 카카오뱅크 3333-01-1234567 홍길동)" oninput="app.preview()">
 </section>
@@ -462,7 +462,7 @@ window.app = (function () {
         amt.min = "0";
         amt.step = "100";
         amt.inputMode = "numeric";
-        amt.placeholder = "결제 금액";
+        amt.placeholder = "금액 입력";
         amt.value = p.amount;
         amt.oninput = function () {
           p.amount = amt.value;
@@ -529,7 +529,7 @@ window.app = (function () {
         discInp.min = "0";
         discInp.step = "100";
         discInp.inputMode = "numeric";
-        discInp.placeholder = "결제 금액";
+        discInp.placeholder = "금액 입력";
         discInp.value = ex.amount || "";
         discInp.oninput = function () {
           ex.amount = discInp.value;
