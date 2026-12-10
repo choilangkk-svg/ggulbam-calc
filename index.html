@@ -131,7 +131,7 @@ input:focus,select:focus{outline:none;border-color:#e5a51d;background:#fffdf8}
       <option value="floor">절사</option>
     </select>
   </div>
-  <p class="note">1원·10원·100원·1,000원 단위로 올림 또는 절사가 적용됩니다. 덜 낸 회원들이 낼 돈 합산 기준으로 받을 돈이 계산되며, 결제자 N비는 참석한 차수의 본인 부담액 합계 기준으로 표시됩니다.</p>
+  <p class="note">1원·10원·100원·1,000원 단위로 올림 또는 절사가 적용됩니다. 낼 돈 합산 기준으로 받을 돈이 계산되며, 결제자 N비는 참석한 차수의 본인 부담액 합계 기준으로 표시됩니다.</p>
 </section>
 
 <section class="panel">
@@ -517,7 +517,7 @@ window.app = (function () {
         var memoInp = document.createElement("input");
         memoInp.type = "text";
         memoInp.className = "round-extra-memo";
-        memoInp.placeholder = "메모 (예: 홍길동)";
+        memoInp.placeholder = "메모 (예: 홍길동 찬조)";
         memoInp.value = ex.memo || "";
         memoInp.oninput = function () {
           ex.memo = memoInp.value;
@@ -529,7 +529,7 @@ window.app = (function () {
         discInp.min = "0";
         discInp.step = "100";
         discInp.inputMode = "numeric";
-        discInp.placeholder = "10000";
+        discInp.placeholder = "결제 금액";
         discInp.value = ex.amount || "";
         discInp.oninput = function () {
           ex.amount = discInp.value;
@@ -573,7 +573,7 @@ window.app = (function () {
         sBox.className = "surplus-box";
         var sHead = document.createElement("div");
         sHead.className = "surplus-head";
-        sHead.innerHTML = "<span>💡 찬조 금액이 총액보다 <b>+" + fmt(rInfoNow.surplus) + "원</b> 더 큽니다. 어떻게 처리할까요?</span>";
+        sHead.innerHTML = "<span>💡 차감 금액이 총액보다 <b>+" + fmt(rInfoNow.surplus) + "원</b> 더 큽니다. 어떻게 처리할까요?</span>";
 
         var sRow = document.createElement("div");
         sRow.className = "surplus-row";
@@ -704,7 +704,7 @@ window.app = (function () {
       }).map(function (ex) {
         var m = (ex.memo || "").trim();
         var a = Math.max(0, Number(ex.amount) || 0);
-        var parts = ["-찬조"];
+        var parts = [];
         if (m) parts.push(m);
         if (a > 0) parts.push(fmt(a) + "원");
         return parts.join(" ");
