@@ -103,6 +103,15 @@ input:focus,select:focus{outline:none;border-color:#e5a51d;background:#fffdf8}
 .kakao{background:#fee500;color:#191919;border:0;font-weight:750;padding:13px;border-radius:12px;cursor:pointer;font:inherit;touch-action:manipulation}
 .primary{background:#222;color:#fff;border:0;font-weight:750;padding:13px;border-radius:12px;cursor:pointer;font:inherit;touch-action:manipulation}
 .secondary{width:100%;margin-top:8px;padding:11px;border-radius:12px}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.42);display:none;align-items:center;justify-content:center;padding:16px;z-index:999}
+.modal-backdrop.open{display:flex}
+.modal-card{width:100%;max-width:340px;background:#fff;border-radius:18px;padding:20px 18px 16px;box-shadow:0 12px 32px rgba(0,0,0,.22);text-align:center}
+.modal-title{font-size:16px;font-weight:750;color:#222;line-height:1.45;margin:0 0 6px}
+.modal-desc{font-size:13px;color:#666;line-height:1.45;margin:0 0 16px}
+.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modal-btn{padding:11px 12px;border-radius:11px;font:inherit;font-size:14px;font-weight:750;cursor:pointer;touch-action:manipulation}
+.modal-cancel{background:#f2f2ef;border:1px solid #dcdcd6;color:#333}
+.modal-confirm{background:#222;border:1px solid #222;color:#fff}
 </style>
 </head>
 <body>
@@ -115,7 +124,7 @@ input:focus,select:focus{outline:none;border-color:#e5a51d;background:#fffdf8}
   </div>
   <div class="row-2" style="margin-bottom:8px">
     <input id="meetDate" type="date" oninput="app.preview()">
-    <input id="meetTitle" type="text" placeholder="모임명(예:수원 모임 정산)" oninput="app.preview()">
+    <input id="meetTitle" type="text" placeholder="모임명 (예: 번개 정산)" oninput="app.preview()">
   </div>
   <input id="account" class="full" type="text" placeholder="입금 계좌번호 (예: 카카오뱅크 3333-01-1234567 홍길동)" oninput="app.preview()">
 </section>
@@ -145,7 +154,7 @@ input:focus,select:focus{outline:none;border-color:#e5a51d;background:#fffdf8}
   </div>
   <div class="member-add">
     <input id="newMember" type="text" placeholder="회원 이름 입력 후 추가" onkeydown="if(event.key==='Enter'){event.preventDefault();app.addMember();}">
-    <button type="button" class="btn btn-accent" id="addMemberBtn" onclick="app.addMember()">+ 회원 추가</button>
+    <button type="button" class="btn btn-accent" id="addMemberBtn" onclick="app.addMember()">+회원 추가</button>
   </div>
   <div class="member-list" id="memberList"></div>
   <div class="status-msg" id="memberStatus"></div>
@@ -171,6 +180,17 @@ input:focus,select:focus{outline:none;border-color:#e5a51d;background:#fffdf8}
   <button type="button" class="btn secondary" id="reset" onclick="app.reset()">전체 초기화</button>
   <div class="status-msg" id="actionStatus"></div>
 </section>
+
+<div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle" onclick="if(event.target===this)app.closeResetModal()">
+  <div class="modal-card">
+    <p class="modal-title" id="resetModalTitle">초기화 하시겠습니까?</p>
+    <p class="modal-desc">입력한 모임 정보, 회원, 차수 내역이 모두 지워집니다.</p>
+    <div class="modal-actions">
+      <button type="button" class="modal-btn modal-cancel" onclick="app.closeResetModal()">아니요</button>
+      <button type="button" class="modal-btn modal-confirm" onclick="app.confirmReset()">예</button>
+    </div>
+  </div>
+</div>
 
 <script>
 window.app = (function () {
@@ -512,7 +532,7 @@ window.app = (function () {
       extraTitle.className = "round-extra-title";
 
       var extraSpan = document.createElement("span");
-      extraSpan.textContent = "찬조/할인/선입금 (총액에서 차감)";
+      extraSpan.textContent = "찬조/할인/선입금 금액 (총액에서 차감)";
 
       var toggleArrow = document.createElement("span");
       toggleArrow.className = "round-extra-toggle";
@@ -895,7 +915,7 @@ window.app = (function () {
       surplusMode: "carry"
     });
     refresh();
-    showMsg("roundStatus", rounds.length + "차수가 추가되었습니다.");
+    showMsg("roundStatus", rounds.length + "차가 추가되었습니다.");
   }
 
   function copyStr(txt, msg) {
@@ -957,6 +977,21 @@ window.app = (function () {
   }
 
   function reset() {
+    var modal = byId("resetModal");
+    if (modal) {
+      modal.classList.add("open");
+    } else {
+      confirmReset();
+    }
+  }
+
+  function closeResetModal() {
+    var modal = byId("resetModal");
+    if (modal) modal.classList.remove("open");
+  }
+
+  function confirmReset() {
+    closeResetModal();
     members = [];
     if (byId("meetTitle")) byId("meetTitle").value = "";
     if (byId("account")) byId("account").value = "";
@@ -975,6 +1010,8 @@ window.app = (function () {
     copy: copy,
     sendKakao: sendKakao,
     reset: reset,
+    closeResetModal: closeResetModal,
+    confirmReset: confirmReset,
     refresh: refresh,
     preview: preview
   };
