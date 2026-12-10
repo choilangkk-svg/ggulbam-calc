@@ -126,7 +126,7 @@ input:focus,select:focus{outline:none;border-color:#e5a51d;background:#fffdf8}
     <input id="meetDate" type="date" oninput="app.preview()">
     <input id="meetTitle" type="text" placeholder="모임명 (예: 번개 정산)" oninput="app.preview()">
   </div>
-  <input id="account" class="full" type="text" placeholder="입금 계좌번호 (예: 카카오뱅크 3333-01-1234567 홍길동)" oninput="app.preview()">
+  <input id="account" class="full" type="text" placeholder="입금 계좌번호 (예: 카카오뱅크 3333-01-1234 홍길동)" oninput="app.preview()">
 </section>
 
 <section class="panel">
@@ -145,7 +145,7 @@ input:focus,select:focus{outline:none;border-color:#e5a51d;background:#fffdf8}
       <option value="floor">절사</option>
     </select>
   </div>
-  <p class="note">1원·10원·100원·1,000원 단위로 올림 또는 절사가 적용됩니다. 덜 낸 회원들이 낼 돈 합산 기준으로 받을 돈이 계산되며, 결제자 N비는 참석한 차수의 본인 부담액 합계 기준으로 표시됩니다.</p>
+  <p class="note">1원·10원·100원·1,000원 단위로 올림 또는 절사가 적용됩니다. 결제자 N비는 참석한 차수의 본인 부담액 합계 차액 기준으로 표시됩니다.</p>
 </section>
 
 <section class="panel">
@@ -183,7 +183,7 @@ input:focus,select:focus{outline:none;border-color:#e5a51d;background:#fffdf8}
 
 <div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle" onclick="if(event.target===this)app.closeResetModal()">
   <div class="modal-card">
-    <p class="modal-title" id="resetModalTitle">초기화 하시겠습니까?</p>
+    <p class="modal-title" id="resetModalTitle">진짜 초기화 하시겠습니까?</p>
     <p class="modal-desc">입력한 모임 정보, 회원, 차수 내역이 모두 지워집니다.</p>
     <div class="modal-actions">
       <button type="button" class="modal-btn modal-cancel" onclick="app.closeResetModal()">아니요</button>
@@ -532,7 +532,7 @@ window.app = (function () {
       extraTitle.className = "round-extra-title";
 
       var extraSpan = document.createElement("span");
-      extraSpan.textContent = "찬조/할인/선입금 금액 (총액에서 차감)";
+      extraSpan.textContent = "찬조/할인/선입금 (총액에서 차감)";
 
       var toggleArrow = document.createElement("span");
       toggleArrow.className = "round-extra-toggle";
@@ -774,7 +774,11 @@ window.app = (function () {
       } else if (exItems.length) {
         dTag = " (" + exItems.join(" / ") + ")";
       }
-      rLines.push("- " + (idx + 1) + "차" + pTag + ": " + fmt(rTot) + "원" + dTag + sTag + " / " + cnt + "명" + nTag + " → 1인 " + fmt(each) + "원");
+      var payerNames = r.payers
+        .filter(function (p) { return (Number(p.amount) || 0) > 0 && (p.name || "").trim(); })
+        .map(function (p) { return (p.name || "").trim(); });
+      var payTag = payerNames.length ? " [결제: " + payerNames.join(", ") + "]" : "";
+      rLines.push("- " + (idx + 1) + "차" + pTag + payTag + ": " + fmt(rTot) + "원" + dTag + sTag + " / " + cnt + "명" + nTag + " → 1인 " + fmt(each) + "원");
     });
 
     var unit = getUnit();
@@ -824,18 +828,18 @@ window.app = (function () {
       var st = memberStates[m];
       var cTag = st.credit > 0 ? " (찬조초과 -" + fmt(st.credit) + "원 반영)" : "";
       if (st.paid === 0) {
-        return "• " + m + ": N비 " + fmt(st.baseOwe) + "원" + cTag + " / 낼 돈 " + fmt(st.baseOwe) + "원";
+        return "• " + m + ": 낼 돈 " + fmt(st.baseOwe) + "원" + cTag;
       }
 
       var rawRec = payerRawReceive[m] || 0;
       if (rawRec > 0) {
         var finalReceive = hasAnyCredit ? rawRec : ((payersReceiveTotal > 0 && giversPayTotal > 0) ? roundAmt((rawRec / payersReceiveTotal) * giversPayTotal) : rawRec);
-        return "• " + m + ": N비 " + fmt(st.baseOwe) + "원" + cTag + " / 지출 " + fmt(st.paid) + "원 → 받을 돈 " + fmt(finalReceive) + "원";
+        return "• " + m + ": 받을 돈 " + fmt(finalReceive) + "원" + cTag;
       } else if (st.paid < st.baseOwe) {
         var needPay = st.baseOwe - st.paid;
-        return "• " + m + ": N비 " + fmt(st.baseOwe) + "원" + cTag + " / 지출 " + fmt(st.paid) + "원 → 낼 돈 " + fmt(needPay) + "원";
+        return "• " + m + ": 낼 돈 " + fmt(needPay) + "원" + cTag;
       } else {
-        return "• " + m + ": N비 " + fmt(st.baseOwe) + "원" + cTag + " / 지출 " + fmt(st.paid) + "원 → 정산 완료(0원)";
+        return "• " + m + ": 정산 완료(0원)" + cTag;
       }
     }) : ["• 정산 내역이 없습니다."];
 
