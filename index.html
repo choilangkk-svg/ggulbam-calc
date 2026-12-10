@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f4b942">
-<title>모임 N비 정산 계산기 (만든이 꿀밤 저기)</title>
+<title>모임 N비 정산 계산기 (Project by 저기)</title>
 <style>
 :root{font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;color:#222;background:#f6f6f4}
 *{box-sizing:border-box}
@@ -12,10 +12,14 @@ body{margin:0;padding:16px;max-width:560px;margin:auto;padding-bottom:44px}
 h1{font-size:21px;margin:6px 0 12px;line-height:1.35}
 .maker-sub{font-size:12px;font-weight:600;color:#666}
 .panel{background:#fff;border:1px solid #e5e5e5;border-radius:18px;padding:15px;margin:11px 0;box-shadow:0 2px 8px #00000008}
-.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.head-actions{display:flex;align-items:center;flex-wrap:wrap;gap:5px;max-width:100%}
 label{font-weight:700;font-size:14px;display:block;margin-bottom:8px}
 .panel-head label{margin-bottom:0}
-.cafe-link{display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border-radius:999px;background:#fff2d1;border:1px solid #e5a51d;color:#7a4e00;font-size:12px;font-weight:750;text-decoration:none;white-space:nowrap}
+.visit-badge{display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:999px;background:#f4f4f2;border:1px solid #e0e0dc;color:#444;font-size:11px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.visit-badge b{color:#9a6200;font-variant-numeric:tabular-nums}
+.visit-sep{color:#bbb;font-weight:400}
+.cafe-link{display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border-radius:999px;background:#fff2d1;border:1px solid #e5a51d;color:#7a4e00;font-size:12px;font-weight:750;text-decoration:none;white-space:nowrap;flex-shrink:0}
 .cafe-link:hover{background:#ffe7a8}
 input[type=text],input[type=number],input[type=date],select{
   padding:10px 11px;border:1px solid #d8d8d8;border-radius:10px;font:inherit;font-size:15px;background:#fff;color:#222;min-width:0;max-width:100%
@@ -59,18 +63,20 @@ input:focus,select:focus{outline:none;border-color:#e5a51d;background:#fffdf8}
 </style>
 </head>
 <body>
-<h1>💰 모임 N비 정산 계산기 <span class="maker-sub">(만든이 꿀밤 저기)</span></h1>
+<h1>💰 모임 N비 정산 계산기 <span class="maker-sub">(Project by 저기)</span></h1>
 
 <section class="panel">
   <div class="panel-head">
-    <label>모임 기본 정보</label>
     <a class="cafe-link" href="https://cafe.naver.com/pcxmania" target="_blank" rel="noopener noreferrer">꿀밤 카페 바로 가기 ↗</a>
+    <div class="head-actions">
+      <span class="visit-badge" id="visitBadge">오늘 <b id="todayCount">-</b><span class="visit-sep">/</span>전체 <b id="totalCount">-</b></span>
+    </div>
   </div>
   <div class="row-2" style="margin-bottom:8px">
     <input id="meetDate" type="date" oninput="app.preview()">
     <input id="meetTitle" type="text" placeholder="모임명 (예: 번개 정산)" oninput="app.preview()">
   </div>
-  <input id="account" class="full" type="text" placeholder="입금 계좌번호 (예: 카카오뱅크 3333-01-1234567 홍길동)" oninput="app.preview()">
+  <input id="account" class="full" type="text" placeholder="입금 계좌번호 (예: 카카오뱅크 3333-01-1234567 오빠)" oninput="app.preview()">
 </section>
 
 <section class="panel">
@@ -88,7 +94,7 @@ input:focus,select:focus{outline:none;border-color:#e5a51d;background:#fffdf8}
       <option value="floor">절사</option>
     </select>
   </div>
-  <p class="note">1원·10원·100원 단위로 올림 또는 절사가 적용됩니다. 비결제자·부족결제자가 낼 돈 합산 기준으로 받을 돈이 계산되며, 결제자 N비는 본인 부담액(baseOwe) 기준으로 정확히 표시됩니다.</p>
+  <p class="note">1원·10원·100원 단위로 올림 또는 절사가 적용됩니다. 덜 낸 회원들이 낼 돈 합산 기준으로 받을 돈이 계산되며, 결제자 N비는 참석한 차수의 본인 부담액 합계 기준으로 표시됩니다.</p>
 </section>
 
 <section class="panel">
@@ -132,9 +138,117 @@ window.app = (function () {
 
   function byId(id) { return document.getElementById(id); }
 
-  function setToday() {
+  function fmt(n) {
+    return Number(n || 0).toLocaleString("ko-KR");
+  }
+
+  function fmtCompact(n) {
+    var num = Number(n || 0);
+    if (!isFinite(num) || num < 0) num = 0;
+    if (num < 1000) return num.toLocaleString("ko-KR");
+    var kVal = Math.round((num / 1000) * 10) / 10;
+    if (kVal >= 1000) {
+      return (Math.round((kVal / 1000) * 10) / 10).toFixed(1).replace(/\.0$/, "") + "M";
+    }
+    return kVal.toFixed(1).replace(/\.0$/, "") + "K";
+  }
+
+  function getTodayKey() {
     var d = new Date();
-    var v = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function initVisitorCounter() {
+    var todayEl = byId("todayCount");
+    var totalEl = byId("totalCount");
+    var badge = byId("visitBadge");
+    if (!todayEl || !totalEl || !badge) return;
+
+    var todayKey = getTodayKey();
+    var localTodayKey = "ggulbam_calc_today_" + todayKey;
+    var localTotalKey = "ggulbam_calc_total_visits";
+    var localToday = 1;
+    var localTotal = 1;
+
+    try {
+      localToday = (Number(localStorage.getItem(localTodayKey)) || 0) + 1;
+      localStorage.setItem(localTodayKey, String(localToday));
+      localTotal = (Number(localStorage.getItem(localTotalKey)) || 0) + 1;
+      localStorage.setItem(localTotalKey, String(localTotal));
+    } catch (e) {}
+
+    todayEl.textContent = fmtCompact(localToday);
+    totalEl.textContent = fmtCompact(localTotal);
+    badge.title = "이 기기 기준 오늘 " + fmt(localToday) + " / 전체 " + fmt(localTotal);
+
+    var sessionKey = "ggulbam_calc_api_counted_" + todayKey;
+    var alreadyCounted = false;
+    try {
+      alreadyCounted = sessionStorage.getItem(sessionKey) === "1";
+    } catch (e) {}
+
+    var ns = "choilangkk-ggulbam";
+    var totalName = "calc-visits";
+    var dailyName = "calc-visits-" + todayKey;
+
+    var latestToday = localToday;
+    var latestTotal = localTotal;
+
+    function syncTitle() {
+      badge.title = "오늘 " + fmt(latestToday) + " / 전체 " + fmt(latestTotal);
+    }
+
+    function applyServerCount(val, targetEl, isDaily) {
+      if (typeof val === "number" && val > 0 && targetEl) {
+        if (isDaily) latestToday = val;
+        else latestTotal = val;
+        targetEl.textContent = fmtCompact(val);
+        syncTitle();
+      }
+    }
+
+    function parseCount(data) {
+      if (!data) return null;
+      if (data.data && typeof data.data.up_count === "number") return data.data.up_count;
+      if (data.data && typeof data.data.count === "number") return data.data.count;
+      if (typeof data.count === "number") return data.count;
+      if (typeof data.value === "number") return data.value;
+      return null;
+    }
+
+    if (typeof fetch === "function") {
+      var totalUrl = alreadyCounted
+        ? "https://api.counterapi.dev/v2/" + ns + "/" + totalName
+        : "https://api.counterapi.dev/v2/" + ns + "/" + totalName + "/up";
+      var dailyUrl = alreadyCounted
+        ? "https://api.counterapi.dev/v2/" + ns + "/" + dailyName
+        : "https://api.counterapi.dev/v2/" + ns + "/" + dailyName + "/up";
+
+      fetch(totalUrl, { method: "GET" })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (data) {
+          var v = parseCount(data);
+          if (v !== null && v > 0) {
+            applyServerCount(v, totalEl, false);
+            try { sessionStorage.setItem(sessionKey, "1"); } catch (e) {}
+          }
+        })
+        .catch(function () {});
+
+      fetch(dailyUrl, { method: "GET" })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (data) {
+          var v = parseCount(data);
+          if (v !== null && v > 0) {
+            applyServerCount(v, todayEl, true);
+          }
+        })
+        .catch(function () {});
+    }
+  }
+
+  function setToday() {
+    var v = getTodayKey();
     if (byId("meetDate")) byId("meetDate").value = v;
   }
 
@@ -144,10 +258,6 @@ window.app = (function () {
     el.textContent = text;
     clearTimeout(el._t);
     el._t = setTimeout(function () { el.textContent = ""; }, 3500);
-  }
-
-  function fmt(n) {
-    return Number(n || 0).toLocaleString("ko-KR");
   }
 
   function getUnit() {
@@ -620,6 +730,7 @@ window.app = (function () {
     showMsg("actionStatus", "모두 초기화했습니다. (참가 회원 0명)");
   }
 
+  initVisitorCounter();
   setToday();
   rounds = [defaultRound()];
   refresh();
