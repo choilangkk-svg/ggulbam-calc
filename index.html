@@ -296,8 +296,10 @@ window.app = (function () {
     var extras = ensureExtras(r);
     var tot = r.payers.reduce(function (s, p) { return s + (Number(p.amount) || 0); }, 0);
     var disc = extras.reduce(function (s, ex) { return s + Math.max(0, Number(ex.amount) || 0); }, 0);
-    var net = Math.max(0, tot - disc);
-    return { tot: tot, disc: disc, net: net, extras: extras };
+    var diff = tot - disc;
+    var net = Math.max(0, diff);
+    var surplus = Math.max(0, disc - tot);
+    return { tot: tot, disc: disc, net: net, surplus: surplus, extras: extras };
   }
 
   function formatExtraSummaryLabel(extras) {
@@ -320,9 +322,14 @@ window.app = (function () {
     var info = getRoundNet(r);
     var cnt = r.attendees.length;
     var each = cnt > 0 ? roundAmt(info.net / cnt) : 0;
-    var sumText = info.disc > 0
-      ? "<span>정산대상: <b>" + fmt(info.net) + "원</b> <span style=\"color:#888;font-size:12px\">(결제 " + fmt(info.tot) + " - " + formatExtraSummaryLabel(info.extras) + ")</span></span>"
-      : "<span>차수 합계: <b>" + fmt(info.net) + "원</b></span>";
+    var sumText = "";
+    if (info.surplus > 0) {
+      sumText = "<span>정산대상: <b>0원</b> <span style=\"color:#b87b00;font-size:12px;font-weight:700\">(차감초과/잔액 +" + fmt(info.surplus) + "원)</span></span>";
+    } else if (info.disc > 0) {
+      sumText = "<span>정산대상: <b>" + fmt(info.net) + "원</b> <span style=\"color:#888;font-size:12px\">(결제 " + fmt(info.tot) + " - " + formatExtraSummaryLabel(info.extras) + ")</span></span>";
+    } else {
+      sumText = "<span>차수 합계: <b>" + fmt(info.net) + "원</b></span>";
+    }
     el.innerHTML = sumText + "<span>1인당(" + cnt + "명): <b>" + fmt(each) + "원</b></span>";
   }
 
@@ -590,6 +597,7 @@ window.app = (function () {
     var grand = 0;
     var totalPaid = 0;
     var totalDisc = 0;
+    var totalSurplus = 0;
     var rLines = [];
 
     rounds.forEach(function (r, idx) {
@@ -597,9 +605,11 @@ window.app = (function () {
       var rTot = info.tot;
       var rDisc = info.disc;
       var rNet = info.net;
+      var rSurplus = info.surplus;
       totalPaid += rTot;
       totalDisc += rDisc;
       grand += rNet;
+      totalSurplus += rSurplus;
       var cnt = r.attendees.length;
       var each = cnt > 0 ? roundAmt(rNet / cnt) : 0;
 
@@ -636,7 +646,8 @@ window.app = (function () {
       } else if (exItems.length) {
         dTag = " (" + exItems.join(" / ") + ")";
       }
-      rLines.push("• " + (idx + 1) + "차" + pTag + ": " + fmt(rNet) + "원" + dTag + " / " + cnt + "명" + nTag + " → 1인 " + fmt(each) + "원");
+      var sTag = rSurplus > 0 ? " / 초과잔액 +" + fmt(rSurplus) + "원" : "";
+      rLines.push("• " + (idx + 1) + "차" + pTag + ": " + fmt(rNet) + "원" + dTag + sTag + " / " + cnt + "명" + nTag + " → 1인 " + fmt(each) + "원");
     });
 
     var unit = getUnit();
@@ -705,6 +716,7 @@ window.app = (function () {
       grand: grand,
       totalPaid: totalPaid,
       totalDisc: totalDisc,
+      totalSurplus: totalSurplus,
       rule: rule,
       rLines: rLines,
       mLines: mLines
@@ -720,7 +732,11 @@ window.app = (function () {
     var totalLine = res.totalDisc > 0
       ? "• 총 정산대상: " + fmt(res.grand) + "원 (총 결제 " + fmt(res.totalPaid) + "원 / 차감 -" + fmt(res.totalDisc) + "원)" + res.rule
       : "• 총 비용: " + fmt(res.grand) + "원" + res.rule;
-    var out = [header, ""].concat(res.rLines, [totalLine, "", "📌 회원별 최종 정산"], res.mLines);
+    var extraLines = [totalLine];
+    if (res.totalSurplus > 0) {
+      extraLines.push("• 차감 후 남은 금액(초과 잔액): +" + fmt(res.totalSurplus) + "원");
+    }
+    var out = [header, ""].concat(res.rLines, extraLines, ["", "📌 회원별 최종 정산"], res.mLines);
     if (acc) out.push("", "🏦 입금계좌: " + acc);
     byId("preview").textContent = out.join("\n");
   }
