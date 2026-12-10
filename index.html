@@ -12,10 +12,6 @@ body{margin:0;padding:16px;max-width:560px;margin:auto;padding-bottom:44px}
 h1{font-size:21px;margin:6px 0 12px;line-height:1.35;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
 .title-main{line-height:1.35}
 .maker-sub{font-size:12px;font-weight:600;color:#666}
-.like-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;border:1px solid #e2ded5;background:#fff;color:#555;font:inherit;font-size:12px;font-weight:750;cursor:pointer;touch-action:manipulation;transition:all .15s ease;flex-shrink:0}
-.like-btn:hover{border-color:#e5a51d;background:#fffdf8}
-.like-btn.liked{background:#fff0f2;border-color:#f28b9c;color:#c92a42}
-.like-btn b{font-variant-numeric:tabular-nums}
 .panel{background:#fff;border:1px solid #e5e5e5;border-radius:18px;padding:15px;margin:11px 0;box-shadow:0 2px 8px #00000008}
 .panel-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .head-actions{display:flex;align-items:center;flex-wrap:wrap;gap:5px;max-width:100%}
@@ -68,14 +64,12 @@ input:focus,select:focus{outline:none;border-color:#e5a51d;background:#fffdf8}
 </style>
 </head>
 <body>
-<h1><span class="title-main">💰 모임 N비 정산 계산기 <span class="maker-sub">(Project by 저기)</span></span><button type="button" class="like-btn" id="likeBtn" aria-pressed="false" title="좋아요 누르기" onclick="app.toggleLike()"><span id="likeHeart">♡</span><b id="likeCount">0</b></button></h1>
+<h1>💰 모임 N비 정산 계산기 <span class="maker-sub">(Project by 저기)</span></h1>
 
 <section class="panel">
   <div class="panel-head">
+    <label>모임 기본 정보</label>
     <a class="cafe-link" href="https://cafe.naver.com/pcxmania" target="_blank" rel="noopener noreferrer">꿀밤 카페 바로 가기 ↗</a>
-    <div class="head-actions">
-      <span class="visit-badge" id="visitBadge">오늘 <b id="todayCount">-</b><span class="visit-sep">/</span>전체 <b id="totalCount">-</b></span>
-    </div>
   </div>
   <div class="row-2" style="margin-bottom:8px">
     <input id="meetDate" type="date" oninput="app.preview()">
@@ -161,101 +155,6 @@ window.app = (function () {
   function getTodayKey() {
     var d = new Date();
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-  }
-
-  function initVisitorCounter() {
-    var todayEl = byId("todayCount");
-    var totalEl = byId("totalCount");
-    var badge = byId("visitBadge");
-    if (!todayEl || !totalEl || !badge) return;
-
-    var todayKey = getTodayKey();
-    var localTodayKey = "ggulbam_calc_today_" + todayKey;
-    var localTotalKey = "ggulbam_calc_total_visits";
-    var localToday = 1;
-    var localTotal = 1;
-
-    try {
-      localToday = (Number(localStorage.getItem(localTodayKey)) || 0) + 1;
-      localStorage.setItem(localTodayKey, String(localToday));
-      localTotal = (Number(localStorage.getItem(localTotalKey)) || 0) + 1;
-      localStorage.setItem(localTotalKey, String(localTotal));
-    } catch (e) {}
-
-    todayEl.textContent = fmtCompact(localToday);
-    totalEl.textContent = fmtCompact(localTotal);
-    badge.title = "이 기기 기준 오늘 " + fmt(localToday) + " / 전체 " + fmt(localTotal);
-
-    var sessionTotalKey = "ggulbam_calc_total_counted";
-    var sessionDailyKey = "ggulbam_calc_daily_counted_" + todayKey;
-    var alreadyTotalCounted = false;
-    var alreadyDailyCounted = false;
-    try {
-      alreadyTotalCounted = sessionStorage.getItem(sessionTotalKey) === "1";
-      alreadyDailyCounted = sessionStorage.getItem(sessionDailyKey) === "1";
-    } catch (e) {}
-
-    var scope = "ggulbam-n-calc-2026";
-    var totalKey = "calc-total-visits";
-    var dailyKey = "calc-daily-visits-" + todayKey;
-
-    var latestToday = localToday;
-    var latestTotal = localTotal;
-    var serverTodayLoaded = false;
-    var serverTotalLoaded = false;
-
-    function syncTitle() {
-      badge.title = "오늘 " + fmt(latestToday) + " / 전체 " + fmt(latestTotal);
-    }
-
-    function applyServerCount(val, targetEl, isDaily) {
-      if (typeof val === "number" && val >= 0 && targetEl) {
-        if (isDaily) {
-          latestToday = val;
-          serverTodayLoaded = true;
-        } else {
-          latestTotal = val;
-          serverTotalLoaded = true;
-        }
-        targetEl.textContent = fmtCompact(val);
-        syncTitle();
-      }
-    }
-
-    function parseCount(data) {
-      if (!data) return null;
-      if (typeof data.value === "number") return data.value;
-      if (typeof data.count === "number") return data.count;
-      if (data.data && typeof data.data.up_count === "number") return data.data.up_count;
-      if (data.data && typeof data.data.count === "number") return data.data.count;
-      return null;
-    }
-
-    function requestCounter(key, shouldIncrement, isDaily, cb) {
-      if (typeof fetch !== "function") return;
-      var action = shouldIncrement ? "hit" : "get";
-      var url = "https://countapi.mileshilliard.com/api/v1/" + action + "/" + encodeURIComponent(scope + "-" + key);
-      fetch(url, { method: "GET" })
-        .then(function (res) { return res.ok ? res.json() : null; })
-        .then(function (data) {
-          var v = parseCount(data);
-          if (v === null || v < 0) return;
-          if (isDaily && serverTodayLoaded) return;
-          if (!isDaily && serverTotalLoaded) return;
-          cb(v);
-        })
-        .catch(function () {});
-    }
-
-    requestCounter(totalKey, !alreadyTotalCounted, false, function (v) {
-      applyServerCount(v, totalEl, false);
-      try { sessionStorage.setItem(sessionTotalKey, "1"); } catch (e) {}
-    });
-
-    requestCounter(dailyKey, !alreadyDailyCounted, true, function (v) {
-      applyServerCount(v, todayEl, true);
-      try { sessionStorage.setItem(sessionDailyKey, "1"); } catch (e) {}
-    });
   }
 
   function setToday() {
@@ -741,94 +640,6 @@ window.app = (function () {
     showMsg("actionStatus", "모두 초기화했습니다. (참가 회원 0명)");
   }
 
-  var isLiked = false;
-  var currentLikes = 0;
-
-  function updateLikeUI() {
-    var btn = byId("likeBtn");
-    var heart = byId("likeHeart");
-    var cntEl = byId("likeCount");
-    if (!btn || !heart || !cntEl) return;
-    heart.textContent = isLiked ? "♥" : "♡";
-    cntEl.textContent = fmtCompact(currentLikes);
-    btn.className = "like-btn" + (isLiked ? " liked" : "");
-    btn.setAttribute("aria-pressed", isLiked ? "true" : "false");
-    btn.title = (isLiked ? "좋아요 취소 (누적 " : "좋아요 누르기 (누적 ") + fmt(currentLikes) + ")";
-  }
-
-  function initLikes() {
-    var likeKey = "ggulbam_calc_liked";
-    var localLikeKey = "ggulbam_calc_local_likes";
-    try {
-      isLiked = localStorage.getItem(likeKey) === "1";
-      currentLikes = Number(localStorage.getItem(localLikeKey)) || 0;
-    } catch (e) {}
-    updateLikeUI();
-
-    var counterName = "ggulbam-n-calc-2026-likes";
-    var url = "https://countapi.mileshilliard.com/api/v1/get/" + encodeURIComponent(counterName);
-
-    if (typeof fetch === "function") {
-      fetch(url, { method: "GET" })
-        .then(function (res) { return res.ok ? res.json() : null; })
-        .then(function (data) {
-          var v = null;
-          if (data) {
-            if (typeof data.value === "number") v = data.value;
-            else if (typeof data.count === "number") v = data.count;
-            else if (data.data && typeof data.data.count === "number") v = data.data.count;
-          }
-          if (typeof v === "number" && v >= 0) {
-            currentLikes = v;
-            try { localStorage.setItem(localLikeKey, String(currentLikes)); } catch (e) {}
-            updateLikeUI();
-          }
-        })
-        .catch(function () {});
-    }
-  }
-
-  function toggleLike() {
-    var counterName = "ggulbam-n-calc-2026-likes";
-    var likeKey = "ggulbam_calc_liked";
-    var localLikeKey = "ggulbam_calc_local_likes";
-
-    var delta = isLiked ? -1 : 1;
-    isLiked = !isLiked;
-    currentLikes = Math.max(0, currentLikes + delta);
-
-    try {
-      localStorage.setItem(likeKey, isLiked ? "1" : "0");
-      localStorage.setItem(localLikeKey, String(currentLikes));
-    } catch (e) {}
-    updateLikeUI();
-
-    if (typeof fetch === "function") {
-      var endpoint = delta > 0
-        ? "https://countapi.mileshilliard.com/api/v1/hit/" + encodeURIComponent(counterName)
-        : "https://countapi.mileshilliard.com/api/v1/update/" + encodeURIComponent(counterName) + "?amount=-1";
-
-      fetch(endpoint, { method: "GET" })
-        .then(function (res) { return res.ok ? res.json() : null; })
-        .then(function (data) {
-          var v = null;
-          if (data) {
-            if (typeof data.value === "number") v = data.value;
-            else if (typeof data.count === "number") v = data.count;
-            else if (data.data && typeof data.data.count === "number") v = data.data.count;
-          }
-          if (typeof v === "number" && v >= 0) {
-            currentLikes = v;
-            try { localStorage.setItem(localLikeKey, String(currentLikes)); } catch (e) {}
-            updateLikeUI();
-          }
-        })
-        .catch(function () {});
-    }
-  }
-
-  initVisitorCounter();
-  initLikes();
   setToday();
   rounds = [defaultRound()];
   refresh();
@@ -840,8 +651,7 @@ window.app = (function () {
     sendKakao: sendKakao,
     reset: reset,
     refresh: refresh,
-    preview: preview,
-    toggleLike: toggleLike
+    preview: preview
   };
 })();
 </script>
