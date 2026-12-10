@@ -186,10 +186,13 @@ window.app = (function () {
     totalEl.textContent = fmtCompact(localTotal);
     badge.title = "이 기기 기준 오늘 " + fmt(localToday) + " / 전체 " + fmt(localTotal);
 
-    var sessionKey = "ggulbam_calc_api_counted_" + todayKey;
-    var alreadyCounted = false;
+    var sessionTotalKey = "ggulbam_calc_total_counted";
+    var sessionDailyKey = "ggulbam_calc_daily_counted_" + todayKey;
+    var alreadyTotalCounted = false;
+    var alreadyDailyCounted = false;
     try {
-      alreadyCounted = sessionStorage.getItem(sessionKey) === "1";
+      alreadyTotalCounted = sessionStorage.getItem(sessionTotalKey) === "1";
+      alreadyDailyCounted = sessionStorage.getItem(sessionDailyKey) === "1";
     } catch (e) {}
 
     var scope = "ggulbam-n-calc-2026";
@@ -244,13 +247,14 @@ window.app = (function () {
         .catch(function () {});
     }
 
-    requestCounter(totalKey, !alreadyCounted, false, function (v) {
+    requestCounter(totalKey, !alreadyTotalCounted, false, function (v) {
       applyServerCount(v, totalEl, false);
-      try { sessionStorage.setItem(sessionKey, "1"); } catch (e) {}
+      try { sessionStorage.setItem(sessionTotalKey, "1"); } catch (e) {}
     });
 
-    requestCounter(dailyKey, !alreadyCounted, true, function (v) {
+    requestCounter(dailyKey, !alreadyDailyCounted, true, function (v) {
       applyServerCount(v, todayEl, true);
+      try { sessionStorage.setItem(sessionDailyKey, "1"); } catch (e) {}
     });
   }
 
