@@ -192,9 +192,9 @@ window.app = (function () {
       alreadyCounted = sessionStorage.getItem(sessionKey) === "1";
     } catch (e) {}
 
-    var ns = "choilangkk-ggulbam";
-    var totalName = "calc-visits";
-    var dailyName = "calc-visits-" + todayKey;
+    var scope = "ggulbam-n-calc";
+    var totalKey = "total-visits";
+    var dailyKey = "visits-" + todayKey;
 
     var latestToday = localToday;
     var latestTotal = localTotal;
@@ -204,7 +204,7 @@ window.app = (function () {
     }
 
     function applyServerCount(val, targetEl, isDaily) {
-      if (typeof val === "number" && val > 0 && targetEl) {
+      if (typeof val === "number" && val >= 0 && targetEl) {
         if (isDaily) latestToday = val;
         else latestTotal = val;
         targetEl.textContent = fmtCompact(val);
@@ -214,42 +214,34 @@ window.app = (function () {
 
     function parseCount(data) {
       if (!data) return null;
-      if (data.data && typeof data.data.up_count === "number") return data.data.up_count;
-      if (data.data && typeof data.data.count === "number") return data.data.count;
       if (typeof data.count === "number") return data.count;
       if (typeof data.value === "number") return data.value;
+      if (data.data && typeof data.data.up_count === "number") return data.data.up_count;
+      if (data.data && typeof data.data.count === "number") return data.data.count;
       return null;
     }
 
-    if (typeof fetch === "function") {
-      var totalUrl = alreadyCounted
-        ? "https://api.counterapi.dev/v2/" + ns + "/" + totalName
-        : "https://api.counterapi.dev/v2/" + ns + "/" + totalName + "/up";
-      var dailyUrl = alreadyCounted
-        ? "https://api.counterapi.dev/v2/" + ns + "/" + dailyName
-        : "https://api.counterapi.dev/v2/" + ns + "/" + dailyName + "/up";
-
-      fetch(totalUrl, { method: "GET" })
+    function requestCounter(key, shouldIncrement, cb) {
+      if (typeof fetch !== "function") return;
+      var action = shouldIncrement ? "hit" : "get";
+      var url = "https://countapi.mileshilliard.com/api/v1/" + action + "/" + encodeURIComponent(scope + "-" + key);
+      fetch(url, { method: "GET" })
         .then(function (res) { return res.ok ? res.json() : null; })
         .then(function (data) {
           var v = parseCount(data);
-          if (v !== null && v > 0) {
-            applyServerCount(v, totalEl, false);
-            try { sessionStorage.setItem(sessionKey, "1"); } catch (e) {}
-          }
-        })
-        .catch(function () {});
-
-      fetch(dailyUrl, { method: "GET" })
-        .then(function (res) { return res.ok ? res.json() : null; })
-        .then(function (data) {
-          var v = parseCount(data);
-          if (v !== null && v > 0) {
-            applyServerCount(v, todayEl, true);
-          }
+          if (v !== null && v >= 0) cb(v);
         })
         .catch(function () {});
     }
+
+    requestCounter(totalKey, !alreadyCounted, function (v) {
+      applyServerCount(v, totalEl, false);
+      try { sessionStorage.setItem(sessionKey, "1"); } catch (e) {}
+    });
+
+    requestCounter(dailyKey, !alreadyCounted, function (v) {
+      applyServerCount(v, todayEl, true);
+    });
   }
 
   function setToday() {
@@ -759,9 +751,8 @@ window.app = (function () {
     } catch (e) {}
     updateLikeUI();
 
-    var ns = "choilangkk-ggulbam";
-    var likeName = "calc-likes";
-    var url = "https://api.counterapi.dev/v2/" + ns + "/" + likeName;
+    var counterName = "ggulbam-n-calc-likes";
+    var url = "https://countapi.mileshilliard.com/api/v1/get/" + encodeURIComponent(counterName);
 
     if (typeof fetch === "function") {
       fetch(url, { method: "GET" })
@@ -769,9 +760,9 @@ window.app = (function () {
         .then(function (data) {
           var v = null;
           if (data) {
-            if (data.data && typeof data.data.count === "number") v = data.data.count;
+            if (typeof data.value === "number") v = data.value;
             else if (typeof data.count === "number") v = data.count;
-            else if (typeof data.value === "number") v = data.value;
+            else if (data.data && typeof data.data.count === "number") v = data.data.count;
           }
           if (typeof v === "number" && v >= 0) {
             currentLikes = v;
@@ -784,8 +775,7 @@ window.app = (function () {
   }
 
   function toggleLike() {
-    var ns = "choilangkk-ggulbam";
-    var likeName = "calc-likes";
+    var counterName = "ggulbam-n-calc-likes";
     var likeKey = "ggulbam_calc_liked";
     var localLikeKey = "ggulbam_calc_local_likes";
 
@@ -801,18 +791,17 @@ window.app = (function () {
 
     if (typeof fetch === "function") {
       var endpoint = delta > 0
-        ? "https://api.counterapi.dev/v2/" + ns + "/" + likeName + "/up"
-        : "https://api.counterapi.dev/v2/" + ns + "/" + likeName + "/down";
+        ? "https://countapi.mileshilliard.com/api/v1/hit/" + encodeURIComponent(counterName)
+        : "https://countapi.mileshilliard.com/api/v1/update/" + encodeURIComponent(counterName) + "?amount=-1";
 
       fetch(endpoint, { method: "GET" })
         .then(function (res) { return res.ok ? res.json() : null; })
         .then(function (data) {
           var v = null;
           if (data) {
-            if (delta > 0 && data.data && typeof data.data.up_count === "number") v = data.data.up_count;
-            else if (delta < 0 && data.data && typeof data.data.down_count === "number") v = data.data.down_count;
-            else if (data.data && typeof data.data.count === "number") v = data.data.count;
+            if (typeof data.value === "number") v = data.value;
             else if (typeof data.count === "number") v = data.count;
+            else if (data.data && typeof data.data.count === "number") v = data.data.count;
           }
           if (typeof v === "number" && v >= 0) {
             currentLikes = v;
