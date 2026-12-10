@@ -81,12 +81,17 @@ input:focus,select:focus{outline:none;border-color:#e5a51d;background:#fffdf8}
 .payer-row input{text-align:right;width:100%}
 .payer-del{padding:8px 9px;font-size:12px;color:#888;border-radius:8px}
 .round-extra-head{margin-top:16px;padding-top:10px;border-top:1px dashed #eceae3}
+.round-extra-title{display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none}
+.round-extra-toggle{font-size:11px;color:#1d6fe8;font-weight:700}
+.round-extra-actions{display:inline-flex;align-items:center;gap:8px}
 .round-extra{margin-top:6px}
+.round-extra.collapsed{display:none}
 .round-extra-row{display:flex;align-items:center;gap:6px;margin-bottom:6px}
 .round-extra-memo{flex:1 1 auto;min-width:110px;text-align:left !important}
 .round-extra-row input[type=number]{flex:0 0 106px;width:106px;min-width:84px;text-align:right}
 .extra-del{padding:8px 9px;font-size:12px;color:#888;border-radius:8px}
 .round-summary{margin-top:8px;padding-top:8px;border-top:1px dashed #e2e0d8;font-size:13px;color:#444;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.round-summary.collapsed{display:none}
 .surplus-box{margin-top:8px;padding:10px;border-radius:10px;background:#fff9ea;border:1px solid #f0d08a;font-size:12px;color:#5c4000}
 .surplus-head{font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px}
 .surplus-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -110,7 +115,7 @@ input:focus,select:focus{outline:none;border-color:#e5a51d;background:#fffdf8}
   </div>
   <div class="row-2" style="margin-bottom:8px">
     <input id="meetDate" type="date" oninput="app.preview()">
-    <input id="meetTitle" type="text" placeholder="모임명 (예:수원 모임 정산)" oninput="app.preview()">
+    <input id="meetTitle" type="text" placeholder="모임명 (예: 수원 모임 정산)" oninput="app.preview()">
   </div>
   <input id="account" class="full" type="text" placeholder="입금 계좌번호 (예: 카카오뱅크 3333-01-1234567 홍길동)" oninput="app.preview()">
 </section>
@@ -131,7 +136,7 @@ input:focus,select:focus{outline:none;border-color:#e5a51d;background:#fffdf8}
       <option value="floor">절사</option>
     </select>
   </div>
-  <p class="note">1원·10원·100원·1,000원 단위로 올림 또는 절사가 적용됩니다. 낼 돈 합산 기준으로 받을 돈이 계산되며, 결제자 N비는 참석한 차수의 본인 부담액 합계 기준으로 표시됩니다.</p>
+  <p class="note">1원·10원·100원·1,000원 단위로 올림 또는 절사가 적용됩니다. 덜 낸 회원들이 낼 돈 합산 기준으로 받을 돈이 계산되며, 결제자 N비는 참석한 차수의 본인 부담액 합계 기준으로 표시됩니다.</p>
 </section>
 
 <section class="panel">
@@ -140,7 +145,7 @@ input:focus,select:focus{outline:none;border-color:#e5a51d;background:#fffdf8}
   </div>
   <div class="member-add">
     <input id="newMember" type="text" placeholder="회원 이름 입력 후 추가" onkeydown="if(event.key==='Enter'){event.preventDefault();app.addMember();}">
-    <button type="button" class="btn btn-accent" id="addMemberBtn" onclick="app.addMember()">+ 회원 추가</button>
+    <button type="button" class="btn btn-accent" id="addMemberBtn" onclick="app.addMember()">+ 추가</button>
   </div>
   <div class="member-list" id="memberList"></div>
   <div class="status-msg" id="memberStatus"></div>
@@ -241,6 +246,8 @@ window.app = (function () {
       attendees: members.slice(),
       payers: [{ name: members[0] || "", amount: "" }],
       extras: [{ memo: "", amount: "" }],
+      extraOpen: false,
+      summaryOpen: false,
       surplusMode: "carry"
     };
   }
@@ -434,7 +441,7 @@ window.app = (function () {
 
       var payWrap = document.createElement("div");
       var sumEl = document.createElement("div");
-      sumEl.className = "round-summary";
+      sumEl.className = "round-summary" + (r.extraOpen ? "" : " collapsed");
 
       r.payers.forEach(function (p, pIdx) {
         var row = document.createElement("div");
@@ -491,24 +498,56 @@ window.app = (function () {
       });
 
       var extrasList = ensureExtras(r);
+      var hasExtraData = extrasList.some(function (ex) {
+        return (Math.max(0, Number(ex.amount) || 0) > 0) || Boolean((ex.memo || "").trim());
+      });
+      if (typeof r.extraOpen !== "boolean") {
+        r.extraOpen = hasExtraData;
+      }
+
       var extraLbl = document.createElement("div");
       extraLbl.className = "sub-label round-extra-head";
+
+      var extraTitle = document.createElement("span");
+      extraTitle.className = "round-extra-title";
+
       var extraSpan = document.createElement("span");
       extraSpan.textContent = "찬조/할인/선입금 (총액에서 차감)";
+
+      var toggleArrow = document.createElement("span");
+      toggleArrow.className = "round-extra-toggle";
+      toggleArrow.style.color = "#1d6fe8";
+      toggleArrow.textContent = r.extraOpen ? "▲ 숨기기" : "▼ 펼치기";
+
+      extraTitle.appendChild(extraSpan);
+      extraTitle.appendChild(toggleArrow);
+
+      var extraActions = document.createElement("span");
+      extraActions.className = "round-extra-actions";
+
       var addEx = document.createElement("button");
       addEx.type = "button";
       addEx.style.cssText = "border:0;background:none;color:#b87b00;font-size:12px;font-weight:700;cursor:pointer;padding:0";
       addEx.textContent = "+ 항목 추가";
-      addEx.onclick = function () {
+      addEx.onclick = function (e) {
+        e.stopPropagation();
+        r.extraOpen = true;
         extrasList.push({ memo: "", amount: "" });
         renderRounds();
         preview();
       };
-      extraLbl.appendChild(extraSpan);
-      extraLbl.appendChild(addEx);
+
+      extraTitle.onclick = function () {
+        r.extraOpen = !r.extraOpen;
+        renderRounds();
+      };
+
+      extraActions.appendChild(addEx);
+      extraLbl.appendChild(extraTitle);
+      extraLbl.appendChild(extraActions);
 
       var discBox = document.createElement("div");
-      discBox.className = "round-extra";
+      discBox.className = "round-extra" + (r.extraOpen ? "" : " collapsed");
 
       extrasList.forEach(function (ex, exIdx) {
         var discRow = document.createElement("div");
@@ -851,6 +890,8 @@ window.app = (function () {
       attendees: prev ? prev.attendees.slice() : members.slice(),
       payers: [{ name: members[0] || "", amount: "" }],
       extras: [{ memo: "", amount: "" }],
+      extraOpen: false,
+      summaryOpen: false,
       surplusMode: "carry"
     });
     refresh();
