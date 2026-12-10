@@ -192,12 +192,14 @@ window.app = (function () {
       alreadyCounted = sessionStorage.getItem(sessionKey) === "1";
     } catch (e) {}
 
-    var scope = "ggulbam-n-calc";
-    var totalKey = "total-visits";
-    var dailyKey = "visits-" + todayKey;
+    var scope = "ggulbam-n-calc-2026";
+    var totalKey = "calc-total-visits";
+    var dailyKey = "calc-daily-visits-" + todayKey;
 
     var latestToday = localToday;
     var latestTotal = localTotal;
+    var serverTodayLoaded = false;
+    var serverTotalLoaded = false;
 
     function syncTitle() {
       badge.title = "오늘 " + fmt(latestToday) + " / 전체 " + fmt(latestTotal);
@@ -205,8 +207,13 @@ window.app = (function () {
 
     function applyServerCount(val, targetEl, isDaily) {
       if (typeof val === "number" && val >= 0 && targetEl) {
-        if (isDaily) latestToday = val;
-        else latestTotal = val;
+        if (isDaily) {
+          latestToday = val;
+          serverTodayLoaded = true;
+        } else {
+          latestTotal = val;
+          serverTotalLoaded = true;
+        }
         targetEl.textContent = fmtCompact(val);
         syncTitle();
       }
@@ -214,14 +221,14 @@ window.app = (function () {
 
     function parseCount(data) {
       if (!data) return null;
-      if (typeof data.count === "number") return data.count;
       if (typeof data.value === "number") return data.value;
+      if (typeof data.count === "number") return data.count;
       if (data.data && typeof data.data.up_count === "number") return data.data.up_count;
       if (data.data && typeof data.data.count === "number") return data.data.count;
       return null;
     }
 
-    function requestCounter(key, shouldIncrement, cb) {
+    function requestCounter(key, shouldIncrement, isDaily, cb) {
       if (typeof fetch !== "function") return;
       var action = shouldIncrement ? "hit" : "get";
       var url = "https://countapi.mileshilliard.com/api/v1/" + action + "/" + encodeURIComponent(scope + "-" + key);
@@ -229,17 +236,20 @@ window.app = (function () {
         .then(function (res) { return res.ok ? res.json() : null; })
         .then(function (data) {
           var v = parseCount(data);
-          if (v !== null && v >= 0) cb(v);
+          if (v === null || v < 0) return;
+          if (isDaily && serverTodayLoaded) return;
+          if (!isDaily && serverTotalLoaded) return;
+          cb(v);
         })
         .catch(function () {});
     }
 
-    requestCounter(totalKey, !alreadyCounted, function (v) {
+    requestCounter(totalKey, !alreadyCounted, false, function (v) {
       applyServerCount(v, totalEl, false);
       try { sessionStorage.setItem(sessionKey, "1"); } catch (e) {}
     });
 
-    requestCounter(dailyKey, !alreadyCounted, function (v) {
+    requestCounter(dailyKey, !alreadyCounted, true, function (v) {
       applyServerCount(v, todayEl, true);
     });
   }
@@ -751,7 +761,7 @@ window.app = (function () {
     } catch (e) {}
     updateLikeUI();
 
-    var counterName = "ggulbam-n-calc-likes";
+    var counterName = "ggulbam-n-calc-2026-likes";
     var url = "https://countapi.mileshilliard.com/api/v1/get/" + encodeURIComponent(counterName);
 
     if (typeof fetch === "function") {
@@ -775,7 +785,7 @@ window.app = (function () {
   }
 
   function toggleLike() {
-    var counterName = "ggulbam-n-calc-likes";
+    var counterName = "ggulbam-n-calc-2026-likes";
     var likeKey = "ggulbam_calc_liked";
     var localLikeKey = "ggulbam_calc_local_likes";
 
