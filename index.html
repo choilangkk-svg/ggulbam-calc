@@ -1201,23 +1201,17 @@ window.app = (function () {
   }
 
   var exitConfirmed = false;
-  var guardDepth = 0;
-  var ignoringPop = false;
+  var guardArmed = false;
 
-  function pushExitGuard(count) {
-    var steps = Math.max(1, count || 1);
+  function armBackGuard() {
+    if (exitConfirmed) return;
     try {
-      for (var i = 0; i < steps; i++) {
-        history.pushState({ ggulbamGuard: true, step: guardDepth + 1 }, "", location.href);
-        guardDepth += 1;
+      var st = history.state;
+      if (!st || !st.ggulbamBackTrap) {
+        history.pushState({ ggulbamBackTrap: true, t: Date.now() }, "", location.href);
       }
+      guardArmed = true;
     } catch (e) {}
-  }
-
-  function ensureGuardReady() {
-    if (guardDepth <= 0) {
-      pushExitGuard(2);
-    }
   }
 
   function openExitModal() {
@@ -1228,74 +1222,73 @@ window.app = (function () {
   function closeExitModal() {
     var modal = byId("exitModal");
     if (modal) modal.classList.remove("open");
-    ensureGuardReady();
+    armBackGuard();
   }
 
   function confirmExit() {
     exitConfirmed = true;
+    guardArmed = false;
     var modal = byId("exitModal");
     if (modal) modal.classList.remove("open");
-    var unwind = Math.max(1, guardDepth + 1);
-    guardDepth = 0;
     try {
-      history.go(-unwind);
-    } catch (e) {
-      try { history.back(); } catch (e2) {}
-    }
+      if (history.state && history.state.ggulbamBackTrap) {
+        history.back();
+      }
+    } catch (e) {}
     setTimeout(function () {
       try { window.close(); } catch (e) {}
     }, 200);
   }
 
+  function closeTopOpenModal() {
+    var modalIds = ["inquiryModal", "licenseModal", "guideModal", "imageModal", "resetModal"];
+    for (var i = 0; i < modalIds.length; i++) {
+      var m = byId(modalIds[i]);
+      if (m && m.classList.contains("open")) {
+        m.classList.remove("open");
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function handleBackPopState() {
+    if (exitConfirmed) return;
+    var exitM = byId("exitModal");
+    if (exitM && exitM.classList.contains("open")) {
+      closeExitModal();
+      return;
+    }
+    if (closeTopOpenModal()) {
+      armBackGuard();
+      return;
+    }
+    openExitModal();
+    armBackGuard();
+  }
+
   function setupBackGuard() {
-    pushExitGuard(2);
-    ["pointerdown", "keydown", "touchstart"].forEach(function (evtName) {
-      window.addEventListener(evtName, ensureGuardReady, { passive: true });
+    try {
+      history.replaceState({ ggulbamBase: true }, "", location.href);
+    } catch (e) {}
+    armBackGuard();
+
+    ["pointerdown", "touchstart", "keydown"].forEach(function (evtName) {
+      window.addEventListener(evtName, function () {
+        if (!exitConfirmed && (!history.state || !history.state.ggulbamBackTrap)) {
+          armBackGuard();
+        }
+      }, { passive: true });
     });
+
     window.addEventListener("pageshow", function () {
-      if (!exitConfirmed) ensureGuardReady();
+      if (!exitConfirmed) {
+        armBackGuard();
+      }
     });
+
     window.addEventListener("popstate", function () {
-      if (ignoringPop) {
-        ignoringPop = false;
-        return;
-      }
-      if (exitConfirmed) return;
-      if (guardDepth > 0) guardDepth -= 1;
-
-      var inquiryM = byId("inquiryModal");
-      if (inquiryM && inquiryM.classList.contains("open")) {
-        closeInquiryModal();
-        ensureGuardReady();
-        return;
-      }
-      var licenseM = byId("licenseModal");
-      if (licenseM && licenseM.classList.contains("open")) {
-        closeLicenseModal();
-        ensureGuardReady();
-        return;
-      }
-      var guideM = byId("guideModal");
-      if (guideM && guideM.classList.contains("open")) {
-        closeGuideModal();
-        ensureGuardReady();
-        return;
-      }
-      var imgM = byId("imageModal");
-      if (imgM && imgM.classList.contains("open")) {
-        closeImageModal();
-        ensureGuardReady();
-        return;
-      }
-      var resetM = byId("resetModal");
-      if (resetM && resetM.classList.contains("open")) {
-        closeResetModal();
-        ensureGuardReady();
-        return;
-      }
-
-      openExitModal();
-      ensureGuardReady();
+      handleBackPopState();
     });
   }
 
