@@ -246,6 +246,7 @@ input:focus,select:focus{outline:none;border-color:#e5a51d;background:#fffdf8}
       <button type="button" class="img-modal-btn img-btn-save" onclick="app.saveSettlementImage()">이미지로 저장</button>
       <button type="button" class="img-modal-btn img-btn-edit" onclick="app.closeImageModal()">다시 수정하기</button>
     </div>
+    <p class="note" style="text-align:center;margin-top:8px">PC에서는 이미지가 클립보드에 복사되며 카톡 창에서 <b>Ctrl+V</b>로 바로 전송할 수 있습니다.</p>
   </div>
 </div>
 
@@ -1458,10 +1459,18 @@ window.app = (function () {
     showMsg("actionStatus", "이미지를 저장했습니다.");
   }
 
+  function copyImageBlobToClipboard(blob) {
+    if (!blob || !navigator.clipboard || !navigator.clipboard.write || typeof ClipboardItem === "undefined") {
+      return Promise.reject(new Error("ClipboardItem unsupported"));
+    }
+    var item = new ClipboardItem({ "image/png": blob });
+    return navigator.clipboard.write([item]);
+  }
+
   function shareSettlementImage() {
     var fileName = buildFileName();
-    function doShareWithFile(blob) {
-      if (navigator.share && blob && typeof File !== "undefined") {
+    function handleBlob(blob) {
+      if (isMobileDevice() && navigator.share && blob && typeof File !== "undefined") {
         var file = new File([blob], fileName, { type: "image/png" });
         var shareData = { files: [file], title: "모임 정산 내역" };
         if (!navigator.canShare || navigator.canShare(shareData)) {
@@ -1473,19 +1482,29 @@ window.app = (function () {
           return;
         }
       }
-      saveSettlementImage();
-      showMsg("actionStatus", "기기에서 직접 공유가 제한되어 이미지를 저장했습니다. 카톡에서 불러와 보내세요.");
+
+      copyImageBlobToClipboard(blob).then(function () {
+        closeImageModal();
+        showMsg("actionStatus", "PC 클립보드에 이미지를 복사했습니다! 카카오톡 PC 채팅방에서 Ctrl+V로 바로 붙여넣어 보내세요.");
+        try {
+          window.location.href = "kakaotalk://";
+        } catch (e) {}
+      }).catch(function () {
+        saveSettlementImage();
+        closeImageModal();
+        showMsg("actionStatus", "브라우저 보안 제한으로 이미지를 파일로 저장했습니다. 카톡 PC 채팅방에 드래그해서 보내세요.");
+      });
     }
 
     if (generatedBlob) {
-      doShareWithFile(generatedBlob);
+      handleBlob(generatedBlob);
       return;
     }
 
     var url = generatedDataUrl || renderSettlementCanvas();
     fetch(url).then(function (r) { return r.blob(); }).then(function (blob) {
       generatedBlob = blob;
-      doShareWithFile(blob);
+      handleBlob(blob);
     }).catch(function () {
       saveSettlementImage();
     });
