@@ -1222,16 +1222,24 @@ window.app = (function () {
   }
 
   var exitConfirmed = false;
-  var guardArmed = false;
+  var userInteracted = false;
 
-  function armBackGuard() {
-    if (exitConfirmed) return;
+  function canUsePushState() {
+    try {
+      if (location.protocol === "blob:" || location.protocol === "file:") return false;
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function armBackGuard(forceNew) {
+    if (exitConfirmed || !canUsePushState()) return;
     try {
       var st = history.state;
-      if (!st || !st.ggulbamBackTrap) {
-        history.pushState({ ggulbamBackTrap: true, t: Date.now() }, "", location.href);
+      if (forceNew || !st || !st.ggulbamBackTrap) {
+        history.pushState({ ggulbamBackTrap: true, n: (st && st.n ? st.n + 1 : 1), t: Date.now() }, "", location.href);
       }
-      guardArmed = true;
     } catch (e) {}
   }
 
@@ -1243,22 +1251,19 @@ window.app = (function () {
   function closeExitModal() {
     var modal = byId("exitModal");
     if (modal) modal.classList.remove("open");
-    armBackGuard();
+    armBackGuard(true);
   }
 
   function confirmExit() {
     exitConfirmed = true;
-    guardArmed = false;
     var modal = byId("exitModal");
     if (modal) modal.classList.remove("open");
     try {
-      if (history.state && history.state.ggulbamBackTrap) {
-        history.back();
-      }
+      history.go(-1);
     } catch (e) {}
     setTimeout(function () {
       try { window.close(); } catch (e) {}
-    }, 200);
+    }, 220);
   }
 
   function closeTopOpenModal() {
@@ -1281,35 +1286,50 @@ window.app = (function () {
       return;
     }
     if (closeTopOpenModal()) {
-      armBackGuard();
+      armBackGuard(true);
       return;
     }
     openExitModal();
-    armBackGuard();
+    armBackGuard(true);
   }
 
   function setupBackGuard() {
+    if (!canUsePushState()) return;
     try {
-      history.replaceState({ ggulbamBase: true }, "", location.href);
+      if (!history.state || !history.state.ggulbamBase) {
+        history.replaceState({ ggulbamBase: true }, "", location.href);
+      }
     } catch (e) {}
-    armBackGuard();
+    armBackGuard(false);
 
-    ["pointerdown", "touchstart", "keydown"].forEach(function (evtName) {
+    ["click", "pointerdown", "touchstart", "keydown"].forEach(function (evtName) {
       window.addEventListener(evtName, function () {
+        userInteracted = true;
         if (!exitConfirmed && (!history.state || !history.state.ggulbamBackTrap)) {
-          armBackGuard();
+          armBackGuard(false);
         }
       }, { passive: true });
     });
 
-    window.addEventListener("pageshow", function () {
+    window.addEventListener("pageshow", function (ev) {
       if (!exitConfirmed) {
-        armBackGuard();
+        if (ev && ev.persisted) {
+          armBackGuard(true);
+        } else {
+          armBackGuard(false);
+        }
       }
     });
 
     window.addEventListener("popstate", function () {
       handleBackPopState();
+    });
+
+    // Some WebViews / embedded browsers only honor pushState after a user gesture
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible" && !exitConfirmed) {
+        armBackGuard(false);
+      }
     });
   }
 
