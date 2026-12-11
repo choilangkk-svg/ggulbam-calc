@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f4b942">
+<meta name="description" content="모임 차수별 N비 정산과 찬조 금액 차감, 단위 올림·절사를 계산하고 카카오톡 발송용 정산 문구를 바로 만들어주는 웹 계산기입니다.">
+<meta name="keywords" content="모임 정산 계산기, N비 정산, N빵 계산기, 찬조 정산, 카카오톡 정산 문구">
+<meta property="og:type" content="website">
+<meta property="og:title" content="모임 N비 정산 계산기 (Project by 저기)">
+<meta property="og:description" content="차수별 참석자·결제자·찬조 금액을 반영해 N비와 낼 돈/받을 돈을 계산하고 카톡 문구로 정리해 줍니다.">
+<meta property="og:url" content="https://choilangkk-svg.github.io/ggulbam-calc/">
+<!-- 네이버 서치어드바이저 소유확인용 HTML 태그를 아래 줄에 붙여넣으세요 -->
+<!-- <meta name="naver-site-verification" content="여기에_발급받은_인증코드_입력" /> -->
 <title>모임 N비 정산 계산기 (Project by 저기)</title>
 <style>
 :root{font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;color:#222;background:#f6f6f4}
@@ -98,7 +106,7 @@ input:focus,select:focus{outline:none;border-color:#e5a51d;background:#fffdf8}
 .surplus-row select{padding:7px 26px 7px 9px;font-size:13px;border-radius:8px;flex:0 0 auto}
 .surplus-hint{color:#7a5800;font-size:12px;line-height:1.4;margin-top:5px}
 
-.preview{white-space:pre-wrap;background:#f4f4f2;padding:14px;border-radius:12px;line-height:1.65;min-height:110px;font-size:14px}
+.preview{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;background:#f4f4f2;padding:14px;border-radius:12px;line-height:1.65;min-height:110px;font-size:14px}
 .btn-group{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .kakao{background:#fee500;color:#191919;border:0;font-weight:750;padding:13px;border-radius:12px;cursor:pointer;font:inherit;touch-action:manipulation}
 .primary{background:#222;color:#fff;border:0;font-weight:750;padding:13px;border-radius:12px;cursor:pointer;font:inherit;touch-action:manipulation}
@@ -112,6 +120,25 @@ input:focus,select:focus{outline:none;border-color:#e5a51d;background:#fffdf8}
 .modal-btn{padding:11px 12px;border-radius:11px;font:inherit;font-size:14px;font-weight:750;cursor:pointer;touch-action:manipulation}
 .modal-cancel{background:#f2f2ef;border:1px solid #dcdcd6;color:#333}
 .modal-confirm{background:#222;border:1px solid #222;color:#fff}
+.img-modal-card{max-width:420px;width:100%;text-align:left;padding:18px}
+.img-modal-title{font-size:16px;font-weight:750;color:#222;margin:0 0 12px;text-align:center}
+.img-preview-wrap{background:#f4f4f2;border:1px solid #e2e2de;border-radius:14px;padding:10px;max-height:58vh;overflow:auto;display:flex;justify-content:center;align-items:flex-start}
+.img-preview-wrap img{max-width:100%;height:auto;border-radius:10px;display:block;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.img-modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.img-modal-btn{padding:11px 10px;border-radius:11px;font:inherit;font-size:13px;font-weight:750;cursor:pointer;touch-action:manipulation;border:1px solid #ddd}
+.img-btn-save{background:#222;color:#fff;border-color:#222}
+.img-btn-share{background:#fee500;color:#191919;border-color:#e5cf00}
+.img-btn-edit{grid-column:1 / -1;background:#fff2d1;color:#7a4e00;border-color:#e5a51d}
+.bottom-footer{margin-top:12px;display:flex;align-items:center;justify-content:flex-start}
+.guide-trigger{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:10px;background:#fff;border:1px solid #dcdcd6;color:#555;font:inherit;font-size:12px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.guide-trigger:hover{background:#fff9ea;border-color:#e5a51d;color:#7a4e00}
+.guide-modal-card{max-width:440px;width:100%;text-align:left;padding:20px 18px 16px;max-height:82vh;display:flex;flex-direction:column}
+.guide-modal-title{font-size:17px;font-weight:800;color:#222;margin:0 0 10px;text-align:center}
+.guide-body{overflow-y:auto;padding-right:2px;font-size:13px;line-height:1.58;color:#333}
+.guide-step{background:#fafaf8;border:1px solid #eae8e1;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.guide-step-title{font-weight:750;color:#191919;margin-bottom:3px;font-size:13.5px}
+.guide-step-desc{color:#555;margin:0;font-size:12.5px;line-height:1.5}
+.guide-close-btn{width:100%;margin-top:10px;padding:11px 12px;border-radius:11px;font:inherit;font-size:14px;font-weight:750;cursor:pointer;background:#222;border:1px solid #222;color:#fff}
 </style>
 </head>
 <body>
@@ -145,7 +172,7 @@ input:focus,select:focus{outline:none;border-color:#e5a51d;background:#fffdf8}
       <option value="floor">절사</option>
     </select>
   </div>
-  <p class="note">1원·10원·100원·1,000원 단위로 올림 또는 절사가 적용됩니다. 결제자 N비는 참석한 차수의 본인 부담액 합계 차액 기준으로 표시됩니다.</p>
+  <p class="note">1원·10원·100원·1,000원 단위로 올림 또는 절사가 적용됩니다. 덜 낸 회원들이 낼 돈 합산 기준으로 받을 돈이 계산되며, 결제자 N비는 참석한 차수의 본인 부담액 합계 기준으로 표시됩니다.</p>
 </section>
 
 <section class="panel">
@@ -154,7 +181,7 @@ input:focus,select:focus{outline:none;border-color:#e5a51d;background:#fffdf8}
   </div>
   <div class="member-add">
     <input id="newMember" type="text" placeholder="회원 이름 입력 후 추가" onkeydown="if(event.key==='Enter'){event.preventDefault();app.addMember();}">
-    <button type="button" class="btn btn-accent" id="addMemberBtn" onclick="app.addMember()">+회원 추가</button>
+    <button type="button" class="btn btn-accent" id="addMemberBtn" onclick="app.addMember()">+ 회원 추가</button>
   </div>
   <div class="member-list" id="memberList"></div>
   <div class="status-msg" id="memberStatus"></div>
@@ -177,18 +204,77 @@ input:focus,select:focus{outline:none;border-color:#e5a51d;background:#fffdf8}
     <button type="button" class="kakao" id="share" onclick="app.sendKakao()">카톡으로 공유하기</button>
     <button type="button" class="primary" id="copy" onclick="app.copy()">문구 복사</button>
   </div>
+  <button type="button" class="btn btn-accent secondary" id="makeImgBtn" onclick="app.openImageModal()">이미지로 만들기</button>
   <button type="button" class="btn secondary" id="reset" onclick="app.reset()">전체 초기화</button>
   <div class="status-msg" id="actionStatus"></div>
 </section>
 
+<footer class="bottom-footer">
+  <button type="button" class="guide-trigger" id="openGuideBtn" onclick="app.openGuideModal()">📖 사용 가이드</button>
+</footer>
+
 <div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle" onclick="if(event.target===this)app.closeResetModal()">
   <div class="modal-card">
-    <p class="modal-title" id="resetModalTitle">진짜 초기화 하시겠습니까?</p>
+    <p class="modal-title" id="resetModalTitle">초기화 하시겠습니까?</p>
     <p class="modal-desc">입력한 모임 정보, 회원, 차수 내역이 모두 지워집니다.</p>
     <div class="modal-actions">
       <button type="button" class="modal-btn modal-cancel" onclick="app.closeResetModal()">아니요</button>
       <button type="button" class="modal-btn modal-confirm" onclick="app.confirmReset()">예</button>
     </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="exitModal" role="dialog" aria-modal="true" aria-labelledby="exitModalTitle" onclick="if(event.target===this)app.closeExitModal()">
+  <div class="modal-card">
+    <p class="modal-title" id="exitModalTitle">종료하시겠습니까?</p>
+    <p class="modal-desc">페이지를 나가면 작성 중인 정산 내역이 사라질 수 있습니다.</p>
+    <div class="modal-actions">
+      <button type="button" class="modal-btn modal-cancel" onclick="app.closeExitModal()">아니요</button>
+      <button type="button" class="modal-btn modal-confirm" onclick="app.confirmExit()">예</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="imageModal" role="dialog" aria-modal="true" aria-labelledby="imageModalTitle" onclick="if(event.target===this)app.closeImageModal()">
+  <div class="modal-card img-modal-card">
+    <p class="img-modal-title" id="imageModalTitle">정산 이미지 미리보기</p>
+    <div class="img-preview-wrap">
+      <img id="settlementImgPreview" alt="모임 정산 이미지">
+    </div>
+    <div class="img-modal-actions">
+      <button type="button" class="img-modal-btn img-btn-share" onclick="app.shareSettlementImage()">이미지 공유하기</button>
+      <button type="button" class="img-modal-btn img-btn-save" onclick="app.saveSettlementImage()">이미지로 저장</button>
+      <button type="button" class="img-modal-btn img-btn-edit" onclick="app.closeImageModal()">다시 수정하기</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle" onclick="if(event.target===this)app.closeGuideModal()">
+  <div class="modal-card guide-modal-card">
+    <p class="guide-modal-title" id="guideModalTitle">📖 모임 N비 정산 계산기 사용 가이드</p>
+    <div class="guide-body">
+      <div class="guide-step">
+        <div class="guide-step-title">1. 모임 기본 정보 입력</div>
+        <p class="guide-step-desc">모임 날짜, 모임명, 입금 받을 계좌번호를 입력하면 정산 문구와 이미지에 자동으로 반영됩니다.</p>
+      </div>
+      <div class="guide-step">
+        <div class="guide-step-title">2. 단위 올림 / 절사 설정</div>
+        <p class="guide-step-desc">1원·10원·100원·1,000원 단위로 올림 또는 절사를 선택할 수 있습니다. 덜 낸 회원들이 낼 돈 합산 기준으로 받을 돈이 깔끔하게 맞춰집니다.</p>
+      </div>
+      <div class="guide-step">
+        <div class="guide-step-title">3. 참가 회원 등록</div>
+        <p class="guide-step-desc">이름을 입력하고 '+ 회원 추가'를 누르면 모든 차수의 참석자에 자동 반영됩니다. 이름 옆 '×'로 삭제할 수 있습니다.</p>
+      </div>
+      <div class="guide-step">
+        <div class="guide-step-title">4. 차수별 내역 및 찬조 입력</div>
+        <p class="guide-step-desc">차수마다 장소, 실제 참석자(터치 선택/해제), 결제자 및 결제 금액을 입력합니다. 찬조·할인·선입금이 있으면 '펼치기'를 눌러 차감 금액을 추가할 수 있습니다.</p>
+      </div>
+      <div class="guide-step">
+        <div class="guide-step-title">5. 카톡 공유 및 정산서 이미지 저장</div>
+        <p class="guide-step-desc">'카톡으로 공유하기'나 '문구 복사'로 텍스트를 바로 보낼 수 있고, '이미지로 만들기'를 누르면 정산서 이미지를 저장하거나 공유할 수 있습니다.</p>
+      </div>
+    </div>
+    <button type="button" class="guide-close-btn" onclick="app.closeGuideModal()">닫기</button>
   </div>
 </div>
 
@@ -757,7 +843,6 @@ window.app = (function () {
       }
 
       var pTag = r.place.trim() ? " (" + r.place.trim() + ")" : "";
-      var nTag = att.length ? " [" + att.join(", ") + "]" : "";
       var exItems = info.extras.filter(function (ex) {
         return (Math.max(0, Number(ex.amount) || 0) > 0) || Boolean((ex.memo || "").trim());
       }).map(function (ex) {
@@ -770,15 +855,30 @@ window.app = (function () {
       });
       var dTag = "";
       if (rDisc > 0) {
-        dTag = " - " + fmt(rDisc) + "원 (" + exItems.join(" / ") + ")";
-      } else if (exItems.length) {
-        dTag = " (" + exItems.join(" / ") + ")";
+        dTag = " / 정산금액 " + fmt(rNet) + "원";
       }
-      var payerNames = r.payers
+
+      var roundBlock = [];
+      roundBlock.push("- " + (idx + 1) + "차" + pTag);
+      roundBlock.push("총비용: " + fmt(rTot) + "원" + dTag + sTag + " 💌 1인 " + fmt(each) + "원");
+      if (exItems.length) {
+        roundBlock.push("차감액: " + exItems.join(", "));
+      }
+
+      var payerItems = r.payers
         .filter(function (p) { return (Number(p.amount) || 0) > 0 && (p.name || "").trim(); })
-        .map(function (p) { return (p.name || "").trim(); });
-      var payTag = payerNames.length ? " [결제: " + payerNames.join(", ") + "]" : "";
-      rLines.push("- " + (idx + 1) + "차" + pTag + payTag + ": " + fmt(rTot) + "원" + dTag + sTag + " / " + cnt + "명" + nTag + " → 1인 " + fmt(each) + "원");
+        .map(function (p) { return (p.name || "").trim() + " (" + fmt(Number(p.amount) || 0) + "원)"; });
+      if (payerItems.length) {
+        roundBlock.push("결제자: " + payerItems.join(", "));
+      }
+
+      var attListStr = att.length ? "[" + att.join(", ") + "]" : "[]";
+      roundBlock.push("참가자: " + attListStr);
+
+      if (idx > 0) {
+        rLines.push("");
+      }
+      rLines = rLines.concat(roundBlock);
     });
 
     var unit = getUnit();
@@ -824,24 +924,57 @@ window.app = (function () {
       }
     });
 
-    var mLines = list.length ? list.map(function (m) {
+    var receivers = [];
+    var givers = [];
+    var settledZero = [];
+
+    list.forEach(function (m, idx) {
       var st = memberStates[m];
       var cTag = st.credit > 0 ? " (찬조초과 -" + fmt(st.credit) + "원 반영)" : "";
       if (st.paid === 0) {
-        return "• " + m + ": 낼 돈 " + fmt(st.baseOwe) + "원" + cTag;
+        givers.push({
+          idx: idx,
+          amt: st.baseOwe,
+          line: "🔹️" + m + ": 낼 돈 " + fmt(st.baseOwe) + "원" + cTag
+        });
+        return;
       }
 
       var rawRec = payerRawReceive[m] || 0;
       if (rawRec > 0) {
         var finalReceive = hasAnyCredit ? rawRec : ((payersReceiveTotal > 0 && giversPayTotal > 0) ? roundAmt((rawRec / payersReceiveTotal) * giversPayTotal) : rawRec);
-        return "• " + m + ": 받을 돈 " + fmt(finalReceive) + "원" + cTag;
+        receivers.push({
+          idx: idx,
+          amt: finalReceive,
+          line: "🔸️" + m + ": 받을 돈 " + fmt(finalReceive) + "원" + cTag
+        });
       } else if (st.paid < st.baseOwe) {
         var needPay = st.baseOwe - st.paid;
-        return "• " + m + ": 낼 돈 " + fmt(needPay) + "원" + cTag;
+        givers.push({
+          idx: idx,
+          amt: needPay,
+          line: "🔹️" + m + ": 낼 돈 " + fmt(needPay) + "원" + cTag
+        });
       } else {
-        return "• " + m + ": 정산 완료(0원)" + cTag;
+        settledZero.push({
+          idx: idx,
+          amt: 0,
+          line: "• " + m + ": 정산 완료(0원)" + cTag
+        });
       }
-    }) : ["• 정산 내역이 없습니다."];
+    });
+
+    function byAmtDesc(a, b) {
+      if (b.amt !== a.amt) return b.amt - a.amt;
+      return a.idx - b.idx;
+    }
+
+    receivers.sort(byAmtDesc);
+    givers.sort(byAmtDesc);
+    settledZero.sort(function (a, b) { return a.idx - b.idx; });
+
+    var sortedEntries = receivers.concat(givers, settledZero);
+    var mLines = sortedEntries.length ? sortedEntries.map(function (item) { return item.line; }) : ["• 정산 내역이 없습니다."];
 
     return {
       grand: grand,
@@ -861,10 +994,13 @@ window.app = (function () {
     var header = "💰 " + (dStr ? dStr + " " : "") + title + " (총 " + rounds.length + "차)";
     var res = computeSettlement();
     var acc = ((byId("account") && byId("account").value) || "").trim();
-    var totalLine = res.totalDisc > 0
-      ? "• 총 정산대상: " + fmt(res.grand) + "원 (총액 " + fmt(res.totalPaid) + "원 / 차감 -" + fmt(res.totalDisc) + "원)" + res.rule
-      : "• 총 비용: " + fmt(res.grand) + "원" + res.rule;
-    var extraLines = [totalLine];
+    var extraLines = [];
+    if (rounds.length > 1 || res.totalDisc > 0 || res.rule) {
+      var totalLine = res.totalDisc > 0
+        ? "💸 총 정산대상: " + fmt(res.grand) + "원 (총액 " + fmt(res.totalPaid) + "원 / 차감액 -" + fmt(res.totalDisc) + "원)" + res.rule
+        : "💸 전체 총비용: " + fmt(res.grand) + "원" + res.rule;
+      extraLines.push("", totalLine);
+    }
     if (res.totalCarrySurplus > 0) {
       extraLines.push("• 차감 후 남은 금액(보관/이월 잔액): +" + fmt(res.totalCarrySurplus) + "원");
     }
@@ -889,7 +1025,7 @@ window.app = (function () {
     if (!inp) return;
     var name = (inp.value || "").trim();
     if (!name) {
-      showMsg("memberStatus", "회원 이름을 입력한 뒤 + 추가를 눌러주세요.");
+      showMsg("memberStatus", "회원 이름을 입력한 뒤 + 회원 추가를 눌러주세요.");
       inp.focus();
       return;
     }
@@ -1004,18 +1140,373 @@ window.app = (function () {
     showMsg("actionStatus", "모두 초기화했습니다. (참가 회원 0명)");
   }
 
+  var exitConfirmed = false;
+  var guardPushed = false;
+
+  function pushExitGuard() {
+    if (guardPushed) return;
+    try {
+      history.pushState({ ggulbamGuard: true }, "", location.href);
+      guardPushed = true;
+    } catch (e) {}
+  }
+
+  function openExitModal() {
+    var modal = byId("exitModal");
+    if (modal) modal.classList.add("open");
+  }
+
+  function closeExitModal() {
+    var modal = byId("exitModal");
+    if (modal) modal.classList.remove("open");
+    guardPushed = false;
+    pushExitGuard();
+  }
+
+  function confirmExit() {
+    exitConfirmed = true;
+    var modal = byId("exitModal");
+    if (modal) modal.classList.remove("open");
+    try {
+      history.back();
+    } catch (e) {}
+    setTimeout(function () {
+      try { window.close(); } catch (e) {}
+    }, 150);
+  }
+
+  function setupBackGuard() {
+    pushExitGuard();
+    ["pointerdown", "keydown", "touchstart"].forEach(function (evtName) {
+      window.addEventListener(evtName, pushExitGuard, { once: true, passive: true });
+    });
+    window.addEventListener("popstate", function () {
+      if (exitConfirmed) return;
+      guardPushed = false;
+      var guideM = byId("guideModal");
+      if (guideM && guideM.classList.contains("open")) {
+        closeGuideModal();
+        pushExitGuard();
+        return;
+      }
+      var imgM = byId("imageModal");
+      if (imgM && imgM.classList.contains("open")) {
+        closeImageModal();
+        pushExitGuard();
+        return;
+      }
+      var resetM = byId("resetModal");
+      if (resetM && resetM.classList.contains("open")) {
+        closeResetModal();
+        pushExitGuard();
+        return;
+      }
+      openExitModal();
+    });
+  }
+
   setToday();
   rounds = [defaultRound()];
   refresh();
+  setupBackGuard();
+
+  var generatedDataUrl = "";
+  var generatedBlob = null;
+
+  function wrapCanvasText(ctx, text, maxWidth) {
+    var lines = [];
+    var rawLines = String(text || "").split("\n");
+    for (var r = 0; r < rawLines.length; r++) {
+      var line = rawLines[r];
+      if (!line) {
+        lines.push("");
+        continue;
+      }
+      var cur = "";
+      for (var i = 0; i < line.length; i++) {
+        var ch = line[i];
+        var test = cur + ch;
+        if (ctx.measureText(test).width > maxWidth && cur.length > 0) {
+          lines.push(cur);
+          cur = ch;
+        } else {
+          cur = test;
+        }
+      }
+      lines.push(cur);
+    }
+    return lines;
+  }
+
+  function formatNowTimestamp() {
+    var d = new Date();
+    var yyyy = d.getFullYear();
+    var mm = String(d.getMonth() + 1).padStart(2, "0");
+    var dd = String(d.getDate()).padStart(2, "0");
+    var hh = String(d.getHours()).padStart(2, "0");
+    var mi = String(d.getMinutes()).padStart(2, "0");
+    return yyyy + "." + mm + "." + dd + " " + hh + ":" + mi;
+  }
+
+  function renderSettlementCanvas() {
+    var txt = (byId("preview") && byId("preview").textContent) || "";
+    var rawLines = txt.split("\n");
+    var scale = 2;
+    var width = 640;
+    var padX = 24;
+    var padY = 24;
+    var boxPadX = 18;
+    var maxW = width - padX * 2 - boxPadX * 2 - 12;
+    var fontBase = '600 20px system-ui, -apple-system, "Noto Sans KR", sans-serif';
+    var fontTitle = '700 23px system-ui, -apple-system, "Noto Sans KR", sans-serif';
+    var fontBannerEn = '800 15px system-ui, -apple-system, "Noto Sans KR", sans-serif';
+    var fontBannerKr = '600 13px system-ui, -apple-system, "Noto Sans KR", sans-serif';
+    var fontTime = '500 13px system-ui, -apple-system, "Noto Sans KR", sans-serif';
+
+    var measureCanvas = document.createElement("canvas");
+    var mCtx = measureCanvas.getContext("2d");
+    var items = [];
+    var bannerH = 74;
+    var boxTopPad = bannerH + 18;
+    var boxBotPad = 44;
+    var contentH = boxTopPad + boxBotPad;
+
+    for (var i = 0; i < rawLines.length; i++) {
+      var srcLine = rawLines[i];
+      var isHeader = (i === 0);
+      mCtx.font = isHeader ? fontTitle : fontBase;
+      if (srcLine === "") {
+        items.push({ kind: "gap", h: 14 });
+        contentH += 14;
+        continue;
+      }
+      var wrapped = wrapCanvasText(mCtx, srcLine, maxW);
+      var lineH = isHeader ? 38 : 34;
+      for (var w = 0; w < wrapped.length; w++) {
+        items.push({
+          kind: "text",
+          text: wrapped[w],
+          h: lineH,
+          isHeader: isHeader,
+          isSection: wrapped[w].indexOf("📌") === 0,
+          isTotal: wrapped[w].indexOf("💸") === 0,
+          isRecv: wrapped[w].indexOf("🔸") === 0,
+          isGive: wrapped[w].indexOf("🔹") === 0,
+          isBank: wrapped[w].indexOf("🏦") === 0
+        });
+        contentH += lineH;
+      }
+    }
+
+    var totalH = padY * 2 + contentH;
+    var canvas = document.createElement("canvas");
+    canvas.width = width * scale;
+    canvas.height = Math.max(300, totalH) * scale;
+    var ctx = canvas.getContext("2d");
+    ctx.scale(scale, scale);
+
+    ctx.fillStyle = "#f6f6f4";
+    ctx.fillRect(0, 0, width, totalH);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.strokeStyle = "#e4e2da";
+    ctx.lineWidth = 2;
+    var boxX = padX;
+    var boxY = padY;
+    var boxW = width - padX * 2;
+    var boxH = contentH;
+    var rad = 20;
+    ctx.beginPath();
+    ctx.roundRect(boxX, boxY, boxW, boxH, rad);
+    ctx.fill();
+    ctx.stroke();
+
+    // Top decorative banner inside card
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(boxX + 1, boxY + 1, boxW - 2, bannerH, [rad - 1, rad - 1, 0, 0]);
+    ctx.fillStyle = "#fff4d6";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(boxX + 14, boxY + bannerH);
+    ctx.lineTo(boxX + boxW - 14, boxY + bannerH);
+    ctx.strokeStyle = "#eed082";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Left coin emblem
+    var emCx = boxX + 42;
+    var emCy = boxY + bannerH / 2;
+    ctx.beginPath();
+    ctx.arc(emCx, emCy, 18, 0, Math.PI * 2);
+    ctx.fillStyle = "#f4b942";
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#c48a12";
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(emCx, emCy, 12, 0, Math.PI * 2);
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "#fffae8";
+    ctx.stroke();
+
+    // Right 4-point sparkle
+    var spX = boxX + boxW - 42;
+    var spY = boxY + bannerH / 2;
+    ctx.beginPath();
+    ctx.moveTo(spX, spY - 14);
+    ctx.lineTo(spX + 4, spY - 4);
+    ctx.lineTo(spX + 14, spY);
+    ctx.lineTo(spX + 4, spY + 4);
+    ctx.lineTo(spX, spY + 14);
+    ctx.lineTo(spX - 4, spY + 4);
+    ctx.lineTo(spX - 14, spY);
+    ctx.lineTo(spX - 4, spY - 4);
+    ctx.closePath();
+    ctx.fillStyle = "#e8a61c";
+    ctx.fill();
+
+    // Top banner English & Korean text
+    ctx.fillStyle = "#8a5600";
+    ctx.font = fontBannerEn;
+    ctx.fillText("THANK YOU FOR JOINING OUR MEETUP", boxX + 72, boxY + 31);
+
+    ctx.fillStyle = "#9a6c18";
+    ctx.font = fontBannerKr;
+    ctx.fillText("모임에 참여해 주셔서 감사합니다 · SETTLEMENT SHEET", boxX + 72, boxY + 54);
+    ctx.restore();
+
+    var y = boxY + boxTopPad;
+    for (var k = 0; k < items.length; k++) {
+      var it = items[k];
+      if (it.kind === "gap") {
+        y += it.h;
+        continue;
+      }
+      ctx.font = it.isHeader ? fontTitle : fontBase;
+      if (it.isHeader) ctx.fillStyle = "#191919";
+      else if (it.isTotal) ctx.fillStyle = "#9a5b00";
+      else if (it.isSection) ctx.fillStyle = "#222222";
+      else if (it.isRecv) ctx.fillStyle = "#b85d00";
+      else if (it.isGive) ctx.fillStyle = "#14539a";
+      else if (it.isBank) ctx.fillStyle = "#333333";
+      else ctx.fillStyle = "#2b2b2b";
+
+      y += it.h;
+      ctx.fillText(it.text, boxX + boxPadX, y - 9, maxW);
+    }
+
+    // Faded timestamp slightly above bottom border (no "이미지 생성" text)
+    var tsText = formatNowTimestamp();
+    ctx.save();
+    ctx.font = fontTime;
+    ctx.fillStyle = "rgba(120, 120, 115, 0.52)";
+    ctx.textAlign = "center";
+    ctx.fillText(tsText, width / 2, boxY + boxH - 16);
+    ctx.restore();
+
+    generatedDataUrl = canvas.toDataURL("image/png");
+    generatedBlob = null;
+    if (canvas.toBlob) {
+      canvas.toBlob(function (blob) {
+        generatedBlob = blob;
+      }, "image/png");
+    }
+    return generatedDataUrl;
+  }
+
+  function openImageModal() {
+    var modal = byId("imageModal");
+    var imgEl = byId("settlementImgPreview");
+    if (!modal || !imgEl) return;
+    var url = renderSettlementCanvas();
+    imgEl.src = url;
+    modal.classList.add("open");
+  }
+
+  function closeImageModal() {
+    var modal = byId("imageModal");
+    if (modal) modal.classList.remove("open");
+  }
+
+  function openGuideModal() {
+    var modal = byId("guideModal");
+    if (modal) modal.classList.add("open");
+  }
+
+  function closeGuideModal() {
+    var modal = byId("guideModal");
+    if (modal) modal.classList.remove("open");
+  }
+
+  function buildFileName() {
+    var dVal = (byId("meetDate") && byId("meetDate").value) || getTodayKey();
+    var tVal = ((byId("meetTitle") && byId("meetTitle").value) || "모임정산").trim().replace(/[\\/:*?"<>|]/g, "");
+    return (dVal + "_" + (tVal || "모임정산") + ".png");
+  }
+
+  function saveSettlementImage() {
+    var url = generatedDataUrl || renderSettlementCanvas();
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = buildFileName();
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    showMsg("actionStatus", "이미지를 저장했습니다.");
+  }
+
+  function shareSettlementImage() {
+    var fileName = buildFileName();
+    function doShareWithFile(blob) {
+      if (navigator.share && blob && typeof File !== "undefined") {
+        var file = new File([blob], fileName, { type: "image/png" });
+        var shareData = { files: [file], title: "모임 정산 내역" };
+        if (!navigator.canShare || navigator.canShare(shareData)) {
+          navigator.share(shareData).then(function () {
+            showMsg("actionStatus", "이미지를 공유했습니다.");
+          }).catch(function () {
+            saveSettlementImage();
+          });
+          return;
+        }
+      }
+      saveSettlementImage();
+      showMsg("actionStatus", "기기에서 직접 공유가 제한되어 이미지를 저장했습니다. 카톡에서 불러와 보내세요.");
+    }
+
+    if (generatedBlob) {
+      doShareWithFile(generatedBlob);
+      return;
+    }
+
+    var url = generatedDataUrl || renderSettlementCanvas();
+    fetch(url).then(function (r) { return r.blob(); }).then(function (blob) {
+      generatedBlob = blob;
+      doShareWithFile(blob);
+    }).catch(function () {
+      saveSettlementImage();
+    });
+  }
 
   return {
     addMember: addMember,
     addRound: addRound,
     copy: copy,
     sendKakao: sendKakao,
+    openImageModal: openImageModal,
+    closeImageModal: closeImageModal,
+    openGuideModal: openGuideModal,
+    closeGuideModal: closeGuideModal,
+    saveSettlementImage: saveSettlementImage,
+    shareSettlementImage: shareSettlementImage,
     reset: reset,
     closeResetModal: closeResetModal,
     confirmReset: confirmReset,
+    closeExitModal: closeExitModal,
+    confirmExit: confirmExit,
     refresh: refresh,
     preview: preview
   };
