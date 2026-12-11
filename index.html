@@ -129,7 +129,7 @@ input:focus,select:focus{outline:none;border-color:#e5a51d;background:#fffdf8}
 .img-btn-save{background:#222;color:#fff;border-color:#222}
 .img-btn-share{background:#fee500;color:#191919;border-color:#e5cf00}
 .img-btn-edit{grid-column:1 / -1;background:#fff2d1;color:#7a4e00;border-color:#e5a51d}
-.bottom-footer{margin-top:12px;display:flex;align-items:center;justify-content:flex-start}
+.bottom-footer{margin-top:12px;display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:6px}
 .guide-trigger{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:10px;background:#fff;border:1px solid #dcdcd6;color:#555;font:inherit;font-size:12px;font-weight:700;cursor:pointer;touch-action:manipulation}
 .guide-trigger:hover{background:#fff9ea;border-color:#e5a51d;color:#7a4e00}
 .guide-modal-card{max-width:440px;width:100%;text-align:left;padding:20px 18px 16px;max-height:82vh;display:flex;flex-direction:column}
@@ -211,6 +211,8 @@ input:focus,select:focus{outline:none;border-color:#e5a51d;background:#fffdf8}
 
 <footer class="bottom-footer">
   <button type="button" class="guide-trigger" id="openGuideBtn" onclick="app.openGuideModal()">📖 사용 가이드</button>
+  <button type="button" class="guide-trigger" id="openLicenseBtn" onclick="app.openLicenseModal()">📜 이용약관</button>
+  <button type="button" class="guide-trigger" id="openInquiryBtn" onclick="app.openInquiryModal()">💬 문의하기</button>
 </footer>
 
 <div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle" onclick="if(event.target===this)app.closeResetModal()">
@@ -276,6 +278,61 @@ input:focus,select:focus{outline:none;border-color:#e5a51d;background:#fffdf8}
       </div>
     </div>
     <button type="button" class="guide-close-btn" onclick="app.closeGuideModal()">닫기</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="licenseModal" role="dialog" aria-modal="true" aria-labelledby="licenseModalTitle" onclick="if(event.target===this)app.closeLicenseModal()">
+  <div class="modal-card guide-modal-card">
+    <p class="guide-modal-title" id="licenseModalTitle">📜 이용약관</p>
+    <div class="guide-body">
+      <div class="guide-step">
+        <div class="guide-step-title">제1조 (목적)</div>
+        <p class="guide-step-desc">본 약관은 제작자(저기)가 운영하는 모임 N비 정산 계산기 웹 도구를 이용함에 있어 필요한 기본 이용 기준과 쌍방의 책임 범위를 정하는 데 있습니다.</p>
+      </div>
+      <div class="guide-step">
+        <div class="guide-step-title">제2조 (용어 안내)</div>
+        <p class="guide-step-desc">- 계산기: 1차·2차 등 여러 차수의 비용과 참석 인원, 찬조 내역을 바탕으로 N비와 정산 금액을 산출하는 웹 화면 및 스크립트를 의미합니다.<br>- 사용자: 별도 가입 없이 본 계산기를 열어 금액을 입력하고 결과를 확인·공유하는 사람을 뜻합니다.</p>
+      </div>
+      <div class="guide-step">
+        <div class="guide-step-title">제3조 (제공 기능 및 변동)</div>
+        <p class="guide-step-desc">본 계산기는 차수별 N비 계산, 찬조 및 할인 차감, 단위 올림·절사, 정산 문구 복사·공유, 정산 이미지 생성 기능을 제공합니다. 화면 구성이나 계산 옵션은 별도 예고 없이 개선·수정되거나 일시 중단될 수 있습니다.</p>
+      </div>
+      <div class="guide-step">
+        <div class="guide-step-title">제4조 (이용 시 지켜야 할 사항)</div>
+        <p class="guide-step-desc">사용자는 본 계산기를 정상적인 모임 정산 목적으로만 활용해야 하며, 페이지 소스와 디자인·문구·이미지의 무단 복제나 재배포, 자동화 도구로 과도한 부하를 주는 행위, 타인에게 피해를 주는 방식의 활용을 삼가야 합니다.</p>
+      </div>
+      <div class="guide-step">
+        <div class="guide-step-title">제5조 (정산 금액 확인 및 책임)</div>
+        <p class="guide-step-desc">산출되는 금액은 사용자가 입력한 값과 선택한 올림·절사 규칙에 따른 참고용 계산 결과입니다. 실제 이체나 현금 수령 전 당사자끼리 최종 금액과 계좌번호를 반드시 한 번 더 대조해 주시기 바라며, 입력 실수나 외부 통신·기기 오류로 발생한 손해에 대해서는 제작자가 책임을 지지 않습니다.</p>
+      </div>
+      <div class="guide-step">
+        <div class="guide-step-title">제6조 (권리 귀속 및 외부 연결)</div>
+        <p class="guide-step-desc">본 계산기의 코드, 레이아웃, 문구 및 생성 이미지 양식에 대한 권리는 제작자(저기)에게 있습니다. 화면 내 연결된 커뮤니티 링크 등 외부 페이지로 이동한 뒤 발생하는 사항은 해당 운영 주체의 기준을 따릅니다.</p>
+      </div>
+      <div class="guide-step">
+        <div class="guide-step-title">제7조 (약관 개정 및 분쟁 해결)</div>
+        <p class="guide-step-desc">운영 환경이나 기능 변화에 따라 본 약관의 문구는 수시로 갱신될 수 있으며, 변경된 내용이 화면에 반영되는 시점부터 적용됩니다. 이용과 관련해 다툼이 생길 경우 대한민국 법령을 적용하고 관련 민사 관할 법원에서 해결합니다.</p>
+      </div>
+    </div>
+    <button type="button" class="guide-close-btn" onclick="app.closeLicenseModal()">닫기</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="inquiryModal" role="dialog" aria-modal="true" aria-labelledby="inquiryModalTitle" onclick="if(event.target===this)app.closeInquiryModal()">
+  <div class="modal-card guide-modal-card">
+    <p class="guide-modal-title" id="inquiryModalTitle">💬 문의하기</p>
+    <div class="guide-body">
+      <div class="guide-step">
+        <div class="guide-step-title">카카오톡 오픈채팅 문의</div>
+        <p class="guide-step-desc">계산 오류 제보, 기능 개선 건의, 제휴 및 기타 문의는 아래 카카오톡 오픈채팅방으로 연락해 주세요.</p>
+        <a class="cafe-link" style="display:inline-flex;margin-top:8px" href="https://open.kakao.com/o/sWTpEK2g" target="_blank" rel="noopener noreferrer">오픈채팅방 바로 열기 👉</a>
+      </div>
+      <div class="guide-step">
+        <div class="guide-step-title">문의 시 함께 알려주시면 좋은 내용</div>
+        <p class="guide-step-desc">- 사용 중인 기기 및 브라우저(예: 모바일 사파리/크롬, PC 크롬)<br>- 입력한 차수·금액·올림/절사 설정 및 발생한 현상</p>
+      </div>
+    </div>
+    <button type="button" class="guide-close-btn" onclick="app.closeInquiryModal()">닫기</button>
   </div>
 </div>
 
@@ -1184,6 +1241,18 @@ window.app = (function () {
     window.addEventListener("popstate", function () {
       if (exitConfirmed) return;
       guardPushed = false;
+      var inquiryM = byId("inquiryModal");
+      if (inquiryM && inquiryM.classList.contains("open")) {
+        closeInquiryModal();
+        pushExitGuard();
+        return;
+      }
+      var licenseM = byId("licenseModal");
+      if (licenseM && licenseM.classList.contains("open")) {
+        closeLicenseModal();
+        pushExitGuard();
+        return;
+      }
       var guideM = byId("guideModal");
       if (guideM && guideM.classList.contains("open")) {
         closeGuideModal();
@@ -1442,6 +1511,26 @@ window.app = (function () {
     if (modal) modal.classList.remove("open");
   }
 
+  function openLicenseModal() {
+    var modal = byId("licenseModal");
+    if (modal) modal.classList.add("open");
+  }
+
+  function closeLicenseModal() {
+    var modal = byId("licenseModal");
+    if (modal) modal.classList.remove("open");
+  }
+
+  function openInquiryModal() {
+    var modal = byId("inquiryModal");
+    if (modal) modal.classList.add("open");
+  }
+
+  function closeInquiryModal() {
+    var modal = byId("inquiryModal");
+    if (modal) modal.classList.remove("open");
+  }
+
   function buildFileName() {
     var dVal = (byId("meetDate") && byId("meetDate").value) || getTodayKey();
     var tVal = ((byId("meetTitle") && byId("meetTitle").value) || "모임정산").trim().replace(/[\\/:*?"<>|]/g, "");
@@ -1519,6 +1608,10 @@ window.app = (function () {
     closeImageModal: closeImageModal,
     openGuideModal: openGuideModal,
     closeGuideModal: closeGuideModal,
+    openLicenseModal: openLicenseModal,
+    closeLicenseModal: closeLicenseModal,
+    openInquiryModal: openInquiryModal,
+    closeInquiryModal: closeInquiryModal,
     saveSettlementImage: saveSettlementImage,
     shareSettlementImage: shareSettlementImage,
     reset: reset,
