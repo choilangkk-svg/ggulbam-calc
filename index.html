@@ -1076,9 +1076,9 @@ window.app = (function () {
     if (note) {
       var nLines = note.split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
       if (nLines.length === 1) {
-        out.push("", "📝 비고: " + nLines[0]);
+        out.push("", "📝 전달사항: " + nLines[0]);
       } else if (nLines.length > 1) {
-        out.push("", "📝 비고");
+        out.push("", "📝 전달사항");
         nLines.forEach(function (l) { out.push("• " + l); });
       }
     }
