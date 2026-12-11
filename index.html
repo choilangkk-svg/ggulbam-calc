@@ -87,8 +87,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#e5a51d;backgr
 .attend-btn{padding:7px 11px;border-radius:9px;border:1px solid #d8d8d8;background:#fff;font-size:13px;font-weight:600;color:#666;cursor:pointer;touch-action:manipulation}
 .attend-btn.on{background:#fff2d1;border:1.5px solid #e5a51d;color:#191919;font-weight:750}
 
-.payer-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) auto;gap:6px;margin-bottom:6px;align-items:center}
-.payer-row input{text-align:right;width:100%}
+.payer-row{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.payer-row select{flex:1 1 auto;min-width:100px}
+.payer-row input[type=number]{flex:0 0 124px;width:124px;min-width:96px;text-align:right}
 .payer-del{padding:8px 9px;font-size:12px;color:#888;border-radius:8px}
 .round-extra-head{margin-top:16px;padding-top:10px;border-top:1px dashed #eceae3}
 .round-extra-title{display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none}
@@ -97,8 +98,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#e5a51d;backgr
 .round-extra{margin-top:6px}
 .round-extra.collapsed{display:none}
 .round-extra-row{display:flex;align-items:center;gap:6px;margin-bottom:6px}
-.round-extra-memo{flex:1 1 auto;min-width:110px;text-align:left !important}
-.round-extra-row input[type=number]{flex:0 0 106px;width:106px;min-width:84px;text-align:right}
+.round-extra-memo{flex:1 1 auto;min-width:100px;text-align:left !important}
+.round-extra-row input[type=number]{flex:0 0 124px;width:124px;min-width:96px;text-align:right}
 .extra-del{padding:8px 9px;font-size:12px;color:#888;border-radius:8px}
 .round-summary{margin-top:8px;padding-top:8px;border-top:1px dashed #e2e0d8;font-size:13px;color:#444;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
 .round-summary.collapsed{display:none}
@@ -659,8 +660,6 @@ window.app = (function () {
             preview();
           };
           row.appendChild(pDel);
-        } else {
-          row.appendChild(document.createElement("span"));
         }
         payWrap.appendChild(row);
       });
@@ -1222,24 +1221,16 @@ window.app = (function () {
   }
 
   var exitConfirmed = false;
-  var userInteracted = false;
+  var guardArmed = false;
 
-  function canUsePushState() {
-    try {
-      if (location.protocol === "blob:" || location.protocol === "file:") return false;
-      return true;
-    } catch (e) {
-      return false;
-    }
-  }
-
-  function armBackGuard(forceNew) {
-    if (exitConfirmed || !canUsePushState()) return;
+  function armBackGuard() {
+    if (exitConfirmed) return;
     try {
       var st = history.state;
-      if (forceNew || !st || !st.ggulbamBackTrap) {
-        history.pushState({ ggulbamBackTrap: true, n: (st && st.n ? st.n + 1 : 1), t: Date.now() }, "", location.href);
+      if (!st || !st.ggulbamBackTrap) {
+        history.pushState({ ggulbamBackTrap: true, t: Date.now() }, "", location.href);
       }
+      guardArmed = true;
     } catch (e) {}
   }
 
@@ -1251,19 +1242,22 @@ window.app = (function () {
   function closeExitModal() {
     var modal = byId("exitModal");
     if (modal) modal.classList.remove("open");
-    armBackGuard(true);
+    armBackGuard();
   }
 
   function confirmExit() {
     exitConfirmed = true;
+    guardArmed = false;
     var modal = byId("exitModal");
     if (modal) modal.classList.remove("open");
     try {
-      history.go(-1);
+      if (history.state && history.state.ggulbamBackTrap) {
+        history.back();
+      }
     } catch (e) {}
     setTimeout(function () {
       try { window.close(); } catch (e) {}
-    }, 220);
+    }, 200);
   }
 
   function closeTopOpenModal() {
@@ -1286,50 +1280,35 @@ window.app = (function () {
       return;
     }
     if (closeTopOpenModal()) {
-      armBackGuard(true);
+      armBackGuard();
       return;
     }
     openExitModal();
-    armBackGuard(true);
+    armBackGuard();
   }
 
   function setupBackGuard() {
-    if (!canUsePushState()) return;
     try {
-      if (!history.state || !history.state.ggulbamBase) {
-        history.replaceState({ ggulbamBase: true }, "", location.href);
-      }
+      history.replaceState({ ggulbamBase: true }, "", location.href);
     } catch (e) {}
-    armBackGuard(false);
+    armBackGuard();
 
-    ["click", "pointerdown", "touchstart", "keydown"].forEach(function (evtName) {
+    ["pointerdown", "touchstart", "keydown"].forEach(function (evtName) {
       window.addEventListener(evtName, function () {
-        userInteracted = true;
         if (!exitConfirmed && (!history.state || !history.state.ggulbamBackTrap)) {
-          armBackGuard(false);
+          armBackGuard();
         }
       }, { passive: true });
     });
 
-    window.addEventListener("pageshow", function (ev) {
+    window.addEventListener("pageshow", function () {
       if (!exitConfirmed) {
-        if (ev && ev.persisted) {
-          armBackGuard(true);
-        } else {
-          armBackGuard(false);
-        }
+        armBackGuard();
       }
     });
 
     window.addEventListener("popstate", function () {
       handleBackPopState();
-    });
-
-    // Some WebViews / embedded browsers only honor pushState after a user gesture
-    document.addEventListener("visibilitychange", function () {
-      if (document.visibilityState === "visible" && !exitConfirmed) {
-        armBackGuard(false);
-      }
     });
   }
 
