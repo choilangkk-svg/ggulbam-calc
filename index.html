@@ -21,7 +21,7 @@ h1{font-size:21px;margin:6px 0 12px;line-height:1.35;display:flex;align-items:ba
 .title-main{line-height:1.35}
 .maker-sub{font-size:12px;font-weight:600;color:#666}
 .panel{background:#fff;border:1px solid #e5e5e5;border-radius:18px;padding:15px;margin:11px 0;box-shadow:0 2px 8px #00000008}
-.panel-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .head-actions{display:flex;align-items:center;flex-wrap:wrap;gap:5px;max-width:100%}
 label{font-weight:700;font-size:14px;display:block;margin-bottom:8px}
 .panel-head label{margin-bottom:0}
@@ -132,7 +132,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#e5a51d;backgr
 .img-btn-save{background:#222;color:#fff;border-color:#222}
 .img-btn-share{background:#fee500;color:#191919;border-color:#e5cf00}
 .img-btn-edit{grid-column:1 / -1;background:#fff2d1;color:#7a4e00;border-color:#e5a51d}
-.bottom-footer{margin-top:12px;display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:6px}
+.bottom-footer{margin-top:14px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
 .guide-trigger{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:10px;background:#fff;border:1px solid #dcdcd6;color:#555;font:inherit;font-size:12px;font-weight:700;cursor:pointer;touch-action:manipulation}
 .guide-trigger:hover{background:#fff9ea;border-color:#e5a51d;color:#7a4e00}
 .guide-modal-card{max-width:440px;width:100%;text-align:left;padding:20px 18px 16px;max-height:82vh;display:flex;flex-direction:column}
@@ -148,15 +148,15 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#e5a51d;backgr
 <h1>💰 모임 N비 정산 계산기 <span class="maker-sub">(Project by 저기)</span></h1>
 
 <section class="panel">
-  <div class="panel-head">
+  <div class="panel-head" style="margin-bottom:14px">
     <label>모임 기본 정보</label>
     <a class="cafe-link" href="https://cafe.naver.com/pcxmania" target="_blank" rel="noopener noreferrer">꿀밤 카페 바로 가기 🐝</a>
   </div>
-  <div class="row-2" style="margin-bottom:8px">
+  <div class="row-2" style="margin-bottom:14px">
     <input id="meetDate" type="date" oninput="app.preview()">
     <input id="meetTitle" type="text" placeholder="모임명 (예: 번개 정산)" oninput="app.preview()">
   </div>
-  <input id="account" class="full" style="margin-bottom:8px" type="text" placeholder="입금 계좌번호 (예: 카카오뱅크 3333-01-1234 홍길동)" oninput="app.preview()">
+  <input id="account" class="full" style="margin-bottom:14px" type="text" placeholder="입금 계좌번호 (예: 카카오뱅크 3333-01-1234 홍길동)" oninput="app.preview()">
   <textarea id="commonNote" class="note-area" rows="1" placeholder="전달사항 (예: 입금은 닉네임으로 부탁드려요)" oninput="app.autoResizeNote();app.preview()"></textarea>
 </section>
 
@@ -176,7 +176,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#e5a51d;backgr
       <option value="floor">절사</option>
     </select>
   </div>
-  <p class="note">1원·10원·100원·1,000원 단위로 올림 또는 절사가 적용됩니다. 덜 낸 회원들이 낼 돈 합산 기준으로 받을 돈이 계산되며, 결제자 N비는 참석한 차수의 본인 부담액 합계 기준으로 표시됩니다.</p>
+  <p class="note">1원 10원 100원 1,000원 단위로 올림 또는 절사가 적용됩니다. 결제자 N비는 참석자 N비 합계 기준으로 표시됩니다.</p>
 </section>
 
 <section class="panel">
