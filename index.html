@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f4b942">
-<meta name="description" content="모임 차수별 N비 정산과 찬조, 할인, 선입금 금액 차감, 단위 올림·절사를 계산하고 카카오톡 발송용 정산 문구를 바로 만들어주는 웹 계산기입니다.">
-<meta name="keywords" content="모임 정산 계산기, N비 정산, N빵 계산기, 찬조, 할인, 선입금 정산, 카카오톡 정산 문구">
+<meta name="description" content="모임 차수별 N비 정산과 찬조 금액 차감, 단위 올림·절사를 계산하고 카카오톡 발송용 정산 문구를 바로 만들어주는 웹 계산기입니다.">
+<meta name="keywords" content="모임 정산 계산기, N비 정산, N빵 계산기, 찬조 정산, 카카오톡 정산 문구">
 <meta property="og:type" content="website">
 <meta property="og:title" content="모임 N비 정산 계산기 (Project by 저기)">
-<meta property="og:description" content="차수별 참석자·결제자·찬조, 할인, 선입금 금액을 반영해 N비와 낼 돈/받을 돈을 계산하고 카톡 문구로 정리해 줍니다.">
+<meta property="og:description" content="차수별 참석자·결제자·찬조 금액을 반영해 N비와 낼 돈/받을 돈을 계산하고 카톡 문구로 정리해 줍니다.">
 <meta property="og:url" content="https://choilangkk-svg.github.io/ggulbam-calc/">
 <!-- 네이버 서치어드바이저 소유확인용 HTML 태그를 아래 줄에 붙여넣으세요 -->
 <!-- <meta name="naver-site-verification" content="여기에_발급받은_인증코드_입력" /> -->
@@ -157,7 +157,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#e5a51d;backgr
     <input id="meetTitle" type="text" placeholder="모임명 (예: 번개 정산)" oninput="app.preview()">
   </div>
   <input id="account" class="full" style="margin-bottom:8px" type="text" placeholder="입금 계좌번호 (예: 카카오뱅크 3333-01-1234 홍길동)" oninput="app.preview()">
-  <textarea id="commonNote" class="note-area" rows="1" placeholder="전달사항 (예: 입금은 닉네임으로 부탁드려요)" oninput="app.autoResizeNote();app.preview()"></textarea>
+  <textarea id="commonNote" class="note-area" rows="1" placeholder="비고 (예: 입금은 닉네임으로 부탁드려요)" oninput="app.autoResizeNote();app.preview()"></textarea>
 </section>
 
 <section class="panel">
@@ -273,8 +273,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#e5a51d;backgr
         <p class="guide-step-desc">이름을 입력하고 '+ 회원 추가'를 누르면 모든 차수의 참석자에 자동 반영됩니다. 이름 옆 '×'로 삭제할 수 있습니다.</p>
       </div>
       <div class="guide-step">
-        <div class="guide-step-title">4. 차수별 내역 및 찬조, 할인, 선입금 입력</div>
-        <p class="guide-step-desc">차수마다 장소, 실제 참석자(터치 선택/해제), 결제자 및 결제 금액을 입력합니다. 찬조·할인·선입금이 있으면 '펼치기'를 눌러 차감 금액을 추가할 수 있습니다.</p>
+        <div class="guide-step-title">4. 차수별 내역 및 찬조 입력</div>
+        <p class="guide-step-desc">차수마다 장소, 실제 참석자(터치 선택/해제), 결제자 및 결제 금액을 입력합니다. 찬조, 할인, 선입금이 있으면 '펼치기'를 눌러 차감 금액을 추가할 수 있습니다.</p>
       </div>
       <div class="guide-step">
         <div class="guide-step-title">5. 카톡 공유 및 정산서 이미지 저장</div>
@@ -295,11 +295,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#e5a51d;backgr
       </div>
       <div class="guide-step">
         <div class="guide-step-title">제2조 (용어 안내)</div>
-        <p class="guide-step-desc">- 계산기: 1차·2차 등 여러 차수의 비용과 참석 인원, 찬조, 할인, 선입금 내역을 바탕으로 N비와 정산 금액을 산출하는 웹 화면 및 스크립트를 의미합니다.<br>- 사용자: 별도 가입 없이 본 계산기를 열어 금액을 입력하고 결과를 확인·공유하는 사람을 뜻합니다.</p>
+        <p class="guide-step-desc">- 계산기: 1차·2차 등 여러 차수의 비용과 참석 인원, 찬조 내역을 바탕으로 N비와 정산 금액을 산출하는 웹 화면 및 스크립트를 의미합니다.<br>- 사용자: 별도 가입 없이 본 계산기를 열어 금액을 입력하고 결과를 확인·공유하는 사람을 뜻합니다.</p>
       </div>
       <div class="guide-step">
         <div class="guide-step-title">제3조 (제공 기능 및 변동)</div>
-        <p class="guide-step-desc">본 계산기는 차수별 N비 계산, 찬조, 할인, 선입금 차감, 단위 올림·절사, 정산 문구 복사·공유, 정산 이미지 생성 기능을 제공합니다. 화면 구성이나 계산 옵션은 별도 예고 없이 개선·수정되거나 일시 중단될 수 있습니다.</p>
+        <p class="guide-step-desc">본 계산기는 차수별 N비 계산, 찬조 및 할인 차감, 단위 올림·절사, 정산 문구 복사·공유, 정산 이미지 생성 기능을 제공합니다. 화면 구성이나 계산 옵션은 별도 예고 없이 개선·수정되거나 일시 중단될 수 있습니다.</p>
       </div>
       <div class="guide-step">
         <div class="guide-step-title">제4조 (이용 시 지켜야 할 사항)</div>
@@ -724,7 +724,7 @@ window.app = (function () {
         var memoInp = document.createElement("input");
         memoInp.type = "text";
         memoInp.className = "round-extra-memo";
-        memoInp.placeholder = "메모 (예: 홍길동 찬조)";
+        memoInp.placeholder = "메모 (예: 찬조, 할인, 선입금)";
         memoInp.value = ex.memo || "";
         memoInp.oninput = function () {
           ex.memo = memoInp.value;
@@ -870,7 +870,7 @@ window.app = (function () {
       });
 
       var sTag = "";
-      if (rSurplus > 0) {
+      if (rSurplus > 0 || (rDisc > 0 && sMode && sMode !== "carry")) {
         if (sMode === "payer") {
           var roundPayers = r.payers.filter(function (p) {
             return p.name && Object.prototype.hasOwnProperty.call(paid, p.name) && (Number(p.amount) || 0) > 0;
@@ -992,7 +992,7 @@ window.app = (function () {
 
     list.forEach(function (m, idx) {
       var st = memberStates[m];
-      var cTag = st.credit > 0 ? " (찬조초과 -" + fmt(st.credit) + "원 반영)" : "";
+      var cTag = st.credit > 0 ? " (차감액 초과 -" + fmt(st.credit) + "원 반영)" : "";
       if (st.paid === 0) {
         givers.push({
           idx: idx,
@@ -1076,9 +1076,9 @@ window.app = (function () {
     if (note) {
       var nLines = note.split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
       if (nLines.length === 1) {
-        out.push("", "📝 전달사항: " + nLines[0]);
+        out.push("", "📝 비고: " + nLines[0]);
       } else if (nLines.length > 1) {
-        out.push("", "📝 전달사항");
+        out.push("", "📝 비고");
         nLines.forEach(function (l) { out.push("• " + l); });
       }
     }
