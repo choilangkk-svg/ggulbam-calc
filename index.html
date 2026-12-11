@@ -1201,14 +1201,23 @@ window.app = (function () {
   }
 
   var exitConfirmed = false;
-  var guardPushed = false;
+  var guardDepth = 0;
+  var ignoringPop = false;
 
-  function pushExitGuard() {
-    if (guardPushed) return;
+  function pushExitGuard(count) {
+    var steps = Math.max(1, count || 1);
     try {
-      history.pushState({ ggulbamGuard: true }, "", location.href);
-      guardPushed = true;
+      for (var i = 0; i < steps; i++) {
+        history.pushState({ ggulbamGuard: true, step: guardDepth + 1 }, "", location.href);
+        guardDepth += 1;
+      }
     } catch (e) {}
+  }
+
+  function ensureGuardReady() {
+    if (guardDepth <= 0) {
+      pushExitGuard(2);
+    }
   }
 
   function openExitModal() {
@@ -1219,61 +1228,74 @@ window.app = (function () {
   function closeExitModal() {
     var modal = byId("exitModal");
     if (modal) modal.classList.remove("open");
-    guardPushed = false;
-    pushExitGuard();
+    ensureGuardReady();
   }
 
   function confirmExit() {
     exitConfirmed = true;
     var modal = byId("exitModal");
     if (modal) modal.classList.remove("open");
+    var unwind = Math.max(1, guardDepth + 1);
+    guardDepth = 0;
     try {
-      history.back();
-    } catch (e) {}
+      history.go(-unwind);
+    } catch (e) {
+      try { history.back(); } catch (e2) {}
+    }
     setTimeout(function () {
       try { window.close(); } catch (e) {}
-    }, 150);
+    }, 200);
   }
 
   function setupBackGuard() {
-    pushExitGuard();
+    pushExitGuard(2);
     ["pointerdown", "keydown", "touchstart"].forEach(function (evtName) {
-      window.addEventListener(evtName, pushExitGuard, { once: true, passive: true });
+      window.addEventListener(evtName, ensureGuardReady, { passive: true });
+    });
+    window.addEventListener("pageshow", function () {
+      if (!exitConfirmed) ensureGuardReady();
     });
     window.addEventListener("popstate", function () {
+      if (ignoringPop) {
+        ignoringPop = false;
+        return;
+      }
       if (exitConfirmed) return;
-      guardPushed = false;
+      if (guardDepth > 0) guardDepth -= 1;
+
       var inquiryM = byId("inquiryModal");
       if (inquiryM && inquiryM.classList.contains("open")) {
         closeInquiryModal();
-        pushExitGuard();
+        ensureGuardReady();
         return;
       }
       var licenseM = byId("licenseModal");
       if (licenseM && licenseM.classList.contains("open")) {
         closeLicenseModal();
-        pushExitGuard();
+        ensureGuardReady();
         return;
       }
       var guideM = byId("guideModal");
       if (guideM && guideM.classList.contains("open")) {
         closeGuideModal();
-        pushExitGuard();
+        ensureGuardReady();
         return;
       }
       var imgM = byId("imageModal");
       if (imgM && imgM.classList.contains("open")) {
         closeImageModal();
-        pushExitGuard();
+        ensureGuardReady();
         return;
       }
       var resetM = byId("resetModal");
       if (resetM && resetM.classList.contains("open")) {
         closeResetModal();
-        pushExitGuard();
+        ensureGuardReady();
         return;
       }
+
       openExitModal();
+      ensureGuardReady();
     });
   }
 
