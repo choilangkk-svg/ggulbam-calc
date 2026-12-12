@@ -10,6 +10,13 @@
 <meta property="og:title" content="모임 N비 정산 계산기 (Project by 저기)">
 <meta property="og:description" content="차수별 참석자·결제자·찬조 금액을 반영해 N비와 낼 돈/받을 돈을 계산하고 카톡 문구로 정리해 줍니다.">
 <meta property="og:url" content="https://choilangkk-svg.github.io/ggulbam-calc/">
+<meta property="og:image" content="https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMTJfMjU3/MDAxNzk3MDQyMTk0NzI3.49M-neBWqezxown2j4fj0u_7TOzYmsy9RivKC5ynD7Ig.AufU8SwjQJYMcvsmKeltRvX-3YOlcKZ9749dfvi63aUg.JPEG/ggulbam_1200x630.jpg?type=w1600">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="모임 N비 정산 계산기 (Project by 저기)">
+<meta name="twitter:description" content="차수별 참석자·결제자·찬조 금액을 반영해 N비와 낼 돈/받을 돈을 계산하고 카톡 문구로 정리해 줍니다.">
+<meta name="twitter:image" content="https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMTJfMjU3/MDAxNzk3MDQyMTk0NzI3.49M-neBWqezxown2j4fj0u_7TOzYmsy9RivKC5ynD7Ig.AufU8SwjQJYMcvsmKeltRvX-3YOlcKZ9749dfvi63aUg.JPEG/ggulbam_1200x630.jpg?type=w1600">
 <!-- 네이버 서치어드바이저 소유확인용 HTML 태그를 아래 줄에 붙여넣으세요 -->
 <!-- <meta name="naver-site-verification" content="여기에_발급받은_인증코드_입력" /> -->
 <title>모임 N비 정산 계산기 (Project by 저기)</title>
@@ -996,7 +1003,7 @@ window.app = (function () {
         givers.push({
           idx: idx,
           amt: st.baseOwe,
-          line: "🔹️" + m + ": 낼 돈 " + fmt(st.baseOwe) + "원" + cTag
+          line: "• " + m + ": " + fmt(st.baseOwe) + "원" + cTag
         });
         return;
       }
@@ -1007,20 +1014,20 @@ window.app = (function () {
         receivers.push({
           idx: idx,
           amt: finalReceive,
-          line: "🔸️" + m + ": 받을 돈 " + fmt(finalReceive) + "원" + cTag
+          line: "• " + m + ": " + fmt(finalReceive) + "원" + cTag
         });
       } else if (st.paid < st.baseOwe) {
         var needPay = st.baseOwe - st.paid;
         givers.push({
           idx: idx,
           amt: needPay,
-          line: "🔹️" + m + ": 낼 돈 " + fmt(needPay) + "원" + cTag
+          line: "• " + m + ": " + fmt(needPay) + "원" + cTag
         });
       } else {
         settledZero.push({
           idx: idx,
           amt: 0,
-          line: "• " + m + ": 정산 완료(0원)" + cTag
+          line: "• " + m + ": 0원" + cTag
         });
       }
     });
@@ -1034,8 +1041,24 @@ window.app = (function () {
     givers.sort(byAmtDesc);
     settledZero.sort(function (a, b) { return a.idx - b.idx; });
 
-    var sortedEntries = receivers.concat(givers, settledZero);
-    var mLines = sortedEntries.length ? sortedEntries.map(function (item) { return item.line; }) : ["• 정산 내역이 없습니다."];
+    var mLines = [];
+    if (receivers.length) {
+      mLines.push("🔸️ 받을 돈");
+      receivers.forEach(function (item) { mLines.push(item.line); });
+    }
+    if (givers.length) {
+      if (mLines.length) mLines.push("");
+      mLines.push("🔹️ 낼 돈");
+      givers.forEach(function (item) { mLines.push(item.line); });
+    }
+    if (settledZero.length) {
+      if (mLines.length) mLines.push("");
+      mLines.push("✅ 정산 완료");
+      settledZero.forEach(function (item) { mLines.push(item.line); });
+    }
+    if (!mLines.length) {
+      mLines.push("• 정산 내역이 없습니다.");
+    }
 
     return {
       grand: grand,
@@ -1049,7 +1072,7 @@ window.app = (function () {
     };
   }
 
-  function preview() {
+   function preview() {
     var dStr = fmtDate(byId("meetDate") ? byId("meetDate").value : "");
     var title = ((byId("meetTitle") && byId("meetTitle").value) || "").trim() || "모임 정산";
     var header = "💰 " + (dStr ? dStr + " " : "") + title + " (총 " + rounds.length + "차)";
@@ -1084,6 +1107,8 @@ window.app = (function () {
     if (acc) out.push("", "🏦 입금계좌: " + acc);
     byId("preview").textContent = out.join("\n");
   }
+
+ 
 
   function autoResizeNote() {
     var ta = byId("commonNote");
@@ -1365,6 +1390,7 @@ window.app = (function () {
     var boxPadX = 18;
     var maxW = width - padX * 2 - boxPadX * 2 - 12;
     var fontBase = '600 20px system-ui, -apple-system, "Noto Sans KR", sans-serif';
+    var fontGroup = '700 20px system-ui, -apple-system, "Noto Sans KR", sans-serif';
     var fontTitle = '700 23px system-ui, -apple-system, "Noto Sans KR", sans-serif';
     var fontBannerEn = '800 15px system-ui, -apple-system, "Noto Sans KR", sans-serif';
     var fontBannerKr = '600 13px system-ui, -apple-system, "Noto Sans KR", sans-serif';
@@ -1381,7 +1407,10 @@ window.app = (function () {
     for (var i = 0; i < rawLines.length; i++) {
       var srcLine = rawLines[i];
       var isHeader = (i === 0);
-      mCtx.font = isHeader ? fontTitle : fontBase;
+      var isRecv = srcLine.indexOf("🔸") === 0;
+      var isGive = srcLine.indexOf("🔹") === 0;
+      var isDone = srcLine.indexOf("✅") === 0;
+      mCtx.font = isHeader ? fontTitle : ((isRecv || isGive || isDone) ? fontGroup : fontBase);
       if (srcLine === "") {
         items.push({ kind: "gap", h: 14 });
         contentH += 14;
@@ -1399,6 +1428,7 @@ window.app = (function () {
           isTotal: wrapped[w].indexOf("💸") === 0,
           isRecv: wrapped[w].indexOf("🔸") === 0,
           isGive: wrapped[w].indexOf("🔹") === 0,
+          isDone: wrapped[w].indexOf("✅") === 0,
           isBank: wrapped[w].indexOf("🏦") === 0
         });
         contentH += lineH;
@@ -1428,7 +1458,6 @@ window.app = (function () {
     ctx.fill();
     ctx.stroke();
 
-    // Top decorative banner inside card
     ctx.save();
     ctx.beginPath();
     ctx.roundRect(boxX + 1, boxY + 1, boxW - 2, bannerH, [rad - 1, rad - 1, 0, 0]);
@@ -1442,7 +1471,6 @@ window.app = (function () {
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // Left coin emblem
     var emCx = boxX + 42;
     var emCy = boxY + bannerH / 2;
     ctx.beginPath();
@@ -1459,7 +1487,6 @@ window.app = (function () {
     ctx.strokeStyle = "#fffae8";
     ctx.stroke();
 
-    // Right 4-point sparkle
     var spX = boxX + boxW - 42;
     var spY = boxY + bannerH / 2;
     ctx.beginPath();
@@ -1475,7 +1502,6 @@ window.app = (function () {
     ctx.fillStyle = "#e8a61c";
     ctx.fill();
 
-    // Top banner English & Korean text
     ctx.fillStyle = "#8a5600";
     ctx.font = fontBannerEn;
     ctx.fillText("THANK YOU FOR JOINING OUR MEETUP", boxX + 72, boxY + 31);
@@ -1492,12 +1518,13 @@ window.app = (function () {
         y += it.h;
         continue;
       }
-      ctx.font = it.isHeader ? fontTitle : fontBase;
+      ctx.font = it.isHeader ? fontTitle : ((it.isRecv || it.isGive || it.isDone) ? fontGroup : fontBase);
       if (it.isHeader) ctx.fillStyle = "#191919";
       else if (it.isTotal) ctx.fillStyle = "#9a5b00";
       else if (it.isSection) ctx.fillStyle = "#222222";
       else if (it.isRecv) ctx.fillStyle = "#b85d00";
       else if (it.isGive) ctx.fillStyle = "#14539a";
+      else if (it.isDone) ctx.fillStyle = "#2e6b3e";
       else if (it.isBank) ctx.fillStyle = "#333333";
       else ctx.fillStyle = "#2b2b2b";
 
@@ -1505,7 +1532,6 @@ window.app = (function () {
       ctx.fillText(it.text, boxX + boxPadX, y - 9, maxW);
     }
 
-    // Faded timestamp slightly above bottom border (no "이미지 생성" text)
     var tsText = formatNowTimestamp();
     ctx.save();
     ctx.font = fontTime;
