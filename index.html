@@ -1250,14 +1250,33 @@ window.app = (function () {
     guardArmed = false;
     var modal = byId("exitModal");
     if (modal) modal.classList.remove("open");
+
+    try { window.close(); } catch (e) {}
+
+    // If window.close() is blocked (e.g. direct tab / external browser / WebView),
+    // step back past the pushed trap state or navigate away cleanly.
+    var stepsBack = 0;
     try {
       if (history.state && history.state.ggulbamBackTrap) {
-        history.back();
+        stepsBack = -2;
+      } else if (history.length > 1) {
+        stepsBack = -1;
       }
     } catch (e) {}
-    setTimeout(function () {
-      try { window.close(); } catch (e) {}
-    }, 200);
+
+    if (stepsBack !== 0) {
+      var beforeHref = location.href;
+      try { history.go(stepsBack); } catch (e) {}
+      setTimeout(function () {
+        if (location.href === beforeHref) {
+          try { location.replace("about:blank"); } catch (e) {}
+        }
+      }, 250);
+    } else {
+      setTimeout(function () {
+        try { location.replace("about:blank"); } catch (e) {}
+      }, 150);
+    }
   }
 
   function closeTopOpenModal() {
