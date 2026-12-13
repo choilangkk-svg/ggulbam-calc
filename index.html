@@ -362,17 +362,6 @@ window.app = (function () {
     return Number(n || 0).toLocaleString("ko-KR");
   }
 
-  function fmtCompact(n) {
-    var num = Number(n || 0);
-    if (!isFinite(num) || num < 0) num = 0;
-    if (num < 1000) return num.toLocaleString("ko-KR");
-    var kVal = Math.round((num / 1000) * 10) / 10;
-    if (kVal >= 1000) {
-      return (Math.round((kVal / 1000) * 10) / 10).toFixed(1).replace(/\.0$/, "") + "M";
-    }
-    return kVal.toFixed(1).replace(/\.0$/, "") + "K";
-  }
-
   function getTodayKey() {
     var d = new Date();
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -621,6 +610,55 @@ window.app = (function () {
       var sumEl = document.createElement("div");
       sumEl.className = "round-summary" + (r.extraOpen ? "" : " collapsed");
 
+      var surplusContainer = document.createElement("div");
+
+      function renderSurplusBox() {
+        surplusContainer.innerHTML = "";
+        var rInfoNow = getRoundNet(r);
+        if (rInfoNow.surplus > 0) {
+          var sBox = document.createElement("div");
+          sBox.className = "surplus-box";
+          var sHead = document.createElement("div");
+          sHead.className = "surplus-head";
+          sHead.innerHTML = "<span>💡 차감 금액이 총액보다 <b>+" + fmt(rInfoNow.surplus) + "원</b> 더 큽니다. 어떻게 처리할까요?</span>";
+
+          var sRow = document.createElement("div");
+          sRow.className = "surplus-row";
+          var sSel = document.createElement("select");
+          ["carry", "payer", "attendees"].forEach(function (modeKey) {
+            var opt = document.createElement("option");
+            opt.value = modeKey;
+            opt.textContent = surplusModeLabel(modeKey);
+            if (normalizeSurplusMode(r.surplusMode) === modeKey) opt.selected = true;
+            sSel.appendChild(opt);
+          });
+          sSel.onchange = function () {
+            r.surplusMode = sSel.value;
+            renderSurplusBox();
+            preview();
+          };
+          sRow.appendChild(sSel);
+
+          var sHint = document.createElement("div");
+          sHint.className = "surplus-hint";
+          var curMode = normalizeSurplusMode(r.surplusMode);
+          if (curMode === "payer") {
+            sHint.textContent = "결제자 지출에서 초과분만큼 차감되어 회원별 정산(받을 돈/낼 돈)에 반영됩니다.";
+          } else if (curMode === "attendees") {
+            var sCnt = r.attendees.length;
+            var sEach = sCnt > 0 ? roundAmt(rInfoNow.surplus / sCnt) : 0;
+            sHint.textContent = "참석자 " + sCnt + "명 기준 1인당 " + fmt(sEach) + "원씩 차감 혜택으로 반영됩니다.";
+          } else {
+            sHint.textContent = "정산 대상은 0원으로 처리되고, 초과 잔액 +" + fmt(rInfoNow.surplus) + "원이 별도 잔액으로 안내됩니다.";
+          }
+
+          sBox.appendChild(sHead);
+          sBox.appendChild(sRow);
+          sBox.appendChild(sHint);
+          surplusContainer.appendChild(sBox);
+        }
+      }
+
       r.payers.forEach(function (p, pIdx) {
         var row = document.createElement("div");
         row.className = "payer-row";
@@ -652,6 +690,7 @@ window.app = (function () {
         amt.oninput = function () {
           p.amount = amt.value;
           updateSum(r, sumEl);
+          renderSurplusBox();
           preview();
         };
 
@@ -703,7 +742,7 @@ window.app = (function () {
 
       var addEx = document.createElement("button");
       addEx.type = "button";
-      addEx.style.cssText = "border:0;background:none;color:#b87b00;font-size:12px;font-weight:700;cursor:pointer;padding:0";
+      addEx.style.cssText = "border:0;background:none;color:#b87b00;font-size:12px;font-weight:700;cursor:pointer;padding:0;display:" + (r.extraOpen ? "inline-block" : "none");
       addEx.textContent = "+ 항목 추가";
       addEx.onclick = function (e) {
         e.stopPropagation();
@@ -749,6 +788,7 @@ window.app = (function () {
         discInp.oninput = function () {
           ex.amount = discInp.value;
           updateSum(r, sumEl);
+          renderSurplusBox();
           preview();
         };
 
@@ -772,6 +812,7 @@ window.app = (function () {
       });
 
       updateSum(r, sumEl);
+      renderSurplusBox();
 
       card.appendChild(top);
       card.appendChild(attLbl);
@@ -781,50 +822,7 @@ window.app = (function () {
       card.appendChild(extraLbl);
       card.appendChild(discBox);
       card.appendChild(sumEl);
-
-      var rInfoNow = getRoundNet(r);
-      if (rInfoNow.surplus > 0) {
-        var sBox = document.createElement("div");
-        sBox.className = "surplus-box";
-        var sHead = document.createElement("div");
-        sHead.className = "surplus-head";
-        sHead.innerHTML = "<span>💡 차감 금액이 총액보다 <b>+" + fmt(rInfoNow.surplus) + "원</b> 더 큽니다. 어떻게 처리할까요?</span>";
-
-        var sRow = document.createElement("div");
-        sRow.className = "surplus-row";
-        var sSel = document.createElement("select");
-        ["carry", "payer", "attendees"].forEach(function (modeKey) {
-          var opt = document.createElement("option");
-          opt.value = modeKey;
-          opt.textContent = surplusModeLabel(modeKey);
-          if (normalizeSurplusMode(r.surplusMode) === modeKey) opt.selected = true;
-          sSel.appendChild(opt);
-        });
-        sSel.onchange = function () {
-          r.surplusMode = sSel.value;
-          renderRounds();
-          preview();
-        };
-        sRow.appendChild(sSel);
-
-        var sHint = document.createElement("div");
-        sHint.className = "surplus-hint";
-        var curMode = normalizeSurplusMode(r.surplusMode);
-        if (curMode === "payer") {
-          sHint.textContent = "결제자 지출에서 초과분만큼 차감되어 회원별 정산(받을 돈/낼 돈)에 반영됩니다.";
-        } else if (curMode === "attendees") {
-          var sCnt = r.attendees.length;
-          var sEach = sCnt > 0 ? roundAmt(rInfoNow.surplus / sCnt) : 0;
-          sHint.textContent = "참석자 " + sCnt + "명 기준 1인당 " + fmt(sEach) + "원씩 차감 혜택으로 반영됩니다.";
-        } else {
-          sHint.textContent = "정산 대상은 0원으로 처리되고, 초과 잔액 +" + fmt(rInfoNow.surplus) + "원이 별도 잔액으로 안내됩니다.";
-        }
-
-        sBox.appendChild(sHead);
-        sBox.appendChild(sRow);
-        sBox.appendChild(sHint);
-        card.appendChild(sBox);
-      }
+      card.appendChild(surplusContainer);
 
       wrap.appendChild(card);
     });
@@ -1074,7 +1072,7 @@ window.app = (function () {
     };
   }
 
-   function preview() {
+  function preview() {
     var dStr = fmtDate(byId("meetDate") ? byId("meetDate").value : "");
     var title = ((byId("meetTitle") && byId("meetTitle").value) || "").trim() || "모임 정산";
     var header = "💰 " + (dStr ? dStr + " " : "") + title + " (총 " + rounds.length + "차)";
@@ -1109,8 +1107,6 @@ window.app = (function () {
     if (acc) out.push("", "🏦 입금계좌: " + acc);
     byId("preview").textContent = out.join("\n");
   }
-
- 
 
   function autoResizeNote() {
     var ta = byId("commonNote");
@@ -1208,7 +1204,7 @@ window.app = (function () {
     if (isMobileDevice()) {
       if (navigator.share) {
         navigator.share({ text: txt }).catch(function () {
-          showMsg("actionStatus", "문구를 복사했습니다. 카카오톡 채팅방에 붙여넣어 보내세요.");
+          showMsg("actionStatus", "문구를 복사했습니다. 카카오톡 앱에서 붙여넣어 보내세요.");
         });
         return;
       }
