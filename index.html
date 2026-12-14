@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f4b942">
 <meta name="description" content="모임 차수별 N비 정산과 찬조 금액 차감, 단위 올림·절사를 계산하고 카카오톡 발송용 정산 문구를 바로 만들어주는 웹 계산기입니다.">
-<meta name="keywords" content="모임 정산 계산기, N비 정산, N빵 계산기, 찬조 정산, 카카오톡 정산 문구">
+<meta name="keywords" content="모임 정산 계산기, N비 정산, 엔빵 계산기, N빵 계산기, 찬조 정산, 카카오톡 정산 문구">
 <meta property="og:type" content="website">
 <meta property="og:title" content="모임 N비 정산 계산기 (Project by 저기)">
 <meta property="og:description" content="차수별 참석자·결제자·찬조 금액을 반영해 N비와 낼 돈/받을 돈을 계산하고 카톡 문구로 정리해 줍니다.">
@@ -34,9 +34,6 @@ h1{font-size:21px;margin:6px 0 12px;line-height:1.35;display:flex;align-items:ba
 .head-actions{display:flex;align-items:center;flex-wrap:wrap;gap:5px;max-width:100%}
 label{font-weight:700;font-size:14px;display:block;margin-bottom:8px}
 .panel-head label{margin-bottom:0}
-.visit-badge{display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:999px;background:#f4f4f2;border:1px solid #e0e0dc;color:#444;font-size:11px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.visit-badge b{color:#9a6200;font-variant-numeric:tabular-nums}
-.visit-sep{color:#bbb;font-weight:400}
 .cafe-link{display:inline-flex;align-items:center;gap:4px;padding:7px 11px;border-radius:10px;background:#fff2d1;border:1px solid #e5a51d;color:#7a4e00;font-size:12px;font-weight:750;text-decoration:none;white-space:nowrap;flex-shrink:0}
 .cafe-link:hover{background:#ffe7a8}
 input[type=text],input[type=number],input[type=date],select{
@@ -110,6 +107,15 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#e5a51d;backgr
 .round-extra-memo{flex:1 1 auto;min-width:100px;text-align:left !important}
 .round-extra-row input[type=number]{flex:0 0 124px;width:124px;min-width:96px;text-align:right}
 .extra-del{padding:8px 9px;font-size:12px;color:#888;border-radius:8px}
+
+.receipt-sec{margin-top:14px;padding-top:10px;border-top:1px dashed #eceae3}
+.receipt-upload-btn{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:8px;background:#f4f4f2;border:1px solid #dcdcd6;color:#333;font-size:12px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.receipt-upload-btn:hover{background:#fff2d1;border-color:#e5a51d;color:#7a4e00}
+.receipt-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.receipt-item{position:relative;width:74px;height:74px;border-radius:10px;overflow:hidden;border:1px solid #ddd;background:#f4f4f2}
+.receipt-item img{width:100%;height:100%;object-fit:cover;display:block}
+.receipt-del{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:999px;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:12px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+
 .round-summary{margin-top:8px;padding-top:8px;border-top:1px dashed #e2e0d8;font-size:13px;color:#444;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
 .round-summary.collapsed{display:none}
 .surplus-box{margin-top:8px;padding:10px;border-radius:10px;background:#fff9ea;border:1px solid #f0d08a;font-size:12px;color:#5c4000}
@@ -283,12 +289,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#e5a51d;backgr
         <p class="guide-step-desc">이름을 입력하고 '+ 회원 추가'를 누르면 모든 차수의 참석자에 자동 반영됩니다. 이름 옆 '×'로 삭제할 수 있습니다.</p>
       </div>
       <div class="guide-step">
-        <div class="guide-step-title">4. 차수별 내역 및 찬조 입력</div>
-        <p class="guide-step-desc">차수마다 장소, 실제 참석자(터치 선택/해제), 결제자 및 결제 금액을 입력합니다. 찬조, 할인, 선입금이 있으면 '펼치기'를 눌러 차감 금액을 추가할 수 있습니다.</p>
+        <div class="guide-step-title">4. 차수별 내역 및 영수증 첨부</div>
+        <p class="guide-step-desc">차수마다 장소, 참석자, 결제 금액, 차감 항목(찬조/할인/선입금)과 영수증 사진을 첨부할 수 있습니다.</p>
       </div>
       <div class="guide-step">
         <div class="guide-step-title">5. 카톡 공유 및 정산서 이미지 저장</div>
-        <p class="guide-step-desc">'카톡으로 공유하기'나 '문구 복사'로 텍스트를 바로 보낼 수 있고, '이미지로 만들기'를 누르면 정산서 이미지를 저장하거나 공유할 수 있습니다.</p>
+        <p class="guide-step-desc">'이미지로 만들기'를 누르면 정산서 아래에 첨부한 영수증이 합쳐진 이미지가 만들어져 저장하거나 공유할 수 있습니다.</p>
       </div>
     </div>
     <button type="button" class="guide-close-btn" onclick="app.closeGuideModal()">닫기</button>
@@ -355,6 +361,8 @@ window.app = (function () {
   var days = ["일", "월", "화", "수", "목", "금", "토"];
   var members = [];
   var rounds = [];
+  var generatedDataUrl = "";
+  var generatedBlob = null;
 
   function byId(id) { return document.getElementById(id); }
 
@@ -413,6 +421,7 @@ window.app = (function () {
       attendees: members.slice(),
       payers: [{ name: members[0] || "", amount: "" }],
       extras: [{ memo: "", amount: "" }],
+      receipts: [],
       extraOpen: false,
       summaryOpen: false,
       surplusMode: "carry"
@@ -467,6 +476,11 @@ window.app = (function () {
     return r.extras;
   }
 
+  function ensureReceipts(r) {
+    if (!Array.isArray(r.receipts)) r.receipts = [];
+    return r.receipts;
+  }
+
   function getRoundNet(r) {
     var extras = ensureExtras(r);
     var tot = r.payers.reduce(function (s, p) { return s + (Number(p.amount) || 0); }, 0);
@@ -506,6 +520,54 @@ window.app = (function () {
       sumText = "<span>차수 합계: <b>" + fmt(info.net) + "원</b></span>";
     }
     el.innerHTML = sumText + "<span>1인당(" + cnt + "명): <b>" + fmt(each) + "원</b></span>";
+  }
+
+  function loadImageFromSrc(src) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = reject;
+      img.src = src;
+    });
+  }
+
+  function handleReceiptFiles(r, rIdx, fileList) {
+    var files = Array.prototype.slice.call(fileList || []);
+    if (!files.length) return;
+    var recs = ensureReceipts(r);
+    var added = 0;
+
+    files.forEach(function (file) {
+      if (!file || !file.type || file.type.indexOf("image/") !== 0) return;
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        var dataUrl = ev.target && ev.target.result;
+        if (!dataUrl) return;
+        loadImageFromSrc(dataUrl).then(function (img) {
+          var maxSide = 1280;
+          var w = img.naturalWidth || img.width;
+          var h = img.naturalHeight || img.height;
+          var ratio = Math.min(1, maxSide / Math.max(w, h || 1));
+          var cw = Math.max(1, Math.round(w * ratio));
+          var ch = Math.max(1, Math.round(h * ratio));
+          var c = document.createElement("canvas");
+          c.width = cw;
+          c.height = ch;
+          var ctx = c.getContext("2d");
+          ctx.drawImage(img, 0, 0, cw, ch);
+          recs.push({
+            name: file.name || "영수증",
+            src: c.toDataURL("image/jpeg", 0.85),
+            w: cw,
+            h: ch
+          });
+          added++;
+          renderRounds();
+          showMsg("roundStatus", (rIdx + 1) + "차 영수증 " + added + "장이 첨부되었습니다.");
+        }).catch(function () {});
+      };
+      reader.readAsDataURL(file);
+    });
   }
 
   function renderRounds() {
@@ -811,6 +873,59 @@ window.app = (function () {
         discBox.appendChild(discRow);
       });
 
+      var recsList = ensureReceipts(r);
+      var recSec = document.createElement("div");
+      recSec.className = "receipt-sec";
+
+      var recHead = document.createElement("div");
+      recHead.className = "sub-label";
+      var recLabel = document.createElement("span");
+      recLabel.textContent = "영수증 사진 첨부 (" + recsList.length + "장)";
+
+      var fileInp = document.createElement("input");
+      fileInp.type = "file";
+      fileInp.accept = "image/*";
+      fileInp.multiple = true;
+      fileInp.style.display = "none";
+      fileInp.onchange = function () {
+        handleReceiptFiles(r, rIdx, fileInp.files);
+        fileInp.value = "";
+      };
+
+      var uploadBtn = document.createElement("button");
+      uploadBtn.type = "button";
+      uploadBtn.className = "receipt-upload-btn";
+      uploadBtn.textContent = "🧾 사진 선택";
+      uploadBtn.onclick = function () { fileInp.click(); };
+
+      recHead.appendChild(recLabel);
+      recHead.appendChild(uploadBtn);
+      recHead.appendChild(fileInp);
+
+      var recListEl = document.createElement("div");
+      recListEl.className = "receipt-list";
+      recsList.forEach(function (rec, recIdx) {
+        var item = document.createElement("div");
+        item.className = "receipt-item";
+        var thumb = document.createElement("img");
+        thumb.src = rec.src;
+        thumb.alt = (rIdx + 1) + "차 영수증 " + (recIdx + 1);
+        var delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "receipt-del";
+        delBtn.textContent = "×";
+        delBtn.onclick = function () {
+          recsList.splice(recIdx, 1);
+          renderRounds();
+        };
+        item.appendChild(thumb);
+        item.appendChild(delBtn);
+        recListEl.appendChild(item);
+      });
+
+      recSec.appendChild(recHead);
+      if (recsList.length) recSec.appendChild(recListEl);
+
       updateSum(r, sumEl);
       renderSurplusBox();
 
@@ -821,6 +936,7 @@ window.app = (function () {
       card.appendChild(payWrap);
       card.appendChild(extraLbl);
       card.appendChild(discBox);
+      card.appendChild(recSec);
       card.appendChild(sumEl);
       card.appendChild(surplusContainer);
 
@@ -1152,6 +1268,7 @@ window.app = (function () {
       attendees: prev ? prev.attendees.slice() : members.slice(),
       payers: [{ name: members[0] || "", amount: "" }],
       extras: [{ memo: "", amount: "" }],
+      receipts: [],
       extraOpen: false,
       summaryOpen: false,
       surplusMode: "carry"
@@ -1340,9 +1457,6 @@ window.app = (function () {
   refresh();
   setupBackGuard();
 
-  var generatedDataUrl = "";
-  var generatedBlob = null;
-
   function wrapCanvasText(ctx, text, maxWidth) {
     var lines = [];
     var rawLines = String(text || "").split("\n");
@@ -1378,7 +1492,20 @@ window.app = (function () {
     return yyyy + "." + mm + "." + dd + " " + hh + ":" + mi;
   }
 
-  function renderSettlementCanvas() {
+  function collectAllReceipts() {
+    var list = [];
+    rounds.forEach(function (r, rIdx) {
+      var recs = ensureReceipts(r);
+      recs.forEach(function (rec, recIdx) {
+        var placeTxt = (r.place || "").trim();
+        var label = (rIdx + 1) + "차 영수증" + (placeTxt ? " (" + placeTxt + ")" : "") + (recs.length > 1 ? " #" + (recIdx + 1) : "");
+        list.push({ label: label, rec: rec });
+      });
+    });
+    return list;
+  }
+
+  function renderSettlementCanvas(loadedReceipts) {
     var txt = (byId("preview") && byId("preview").textContent) || "";
     var rawLines = txt.split("\n");
     var scale = 2;
@@ -1392,6 +1519,7 @@ window.app = (function () {
     var fontTitle = '700 23px system-ui, -apple-system, "Noto Sans KR", sans-serif';
     var fontBannerEn = '800 15px system-ui, -apple-system, "Noto Sans KR", sans-serif';
     var fontBannerKr = '600 13px system-ui, -apple-system, "Noto Sans KR", sans-serif';
+    var fontRecTitle = '700 16px system-ui, -apple-system, "Noto Sans KR", sans-serif';
     var fontTime = '500 13px system-ui, -apple-system, "Noto Sans KR", sans-serif';
 
     var measureCanvas = document.createElement("canvas");
@@ -1430,6 +1558,32 @@ window.app = (function () {
           isBank: wrapped[w].indexOf("🏦") === 0
         });
         contentH += lineH;
+      }
+    }
+
+    var recItems = Array.isArray(loadedReceipts) ? loadedReceipts : [];
+    var recDrawList = [];
+    if (recItems.length) {
+      contentH += 22;
+      var recMaxW = width - padX * 2 - boxPadX * 2;
+      var recMaxH = 520;
+      for (var rI = 0; rI < recItems.length; rI++) {
+        var entry = recItems[rI];
+        var img = entry.img;
+        var nw = img.naturalWidth || img.width || 1;
+        var nh = img.naturalHeight || img.height || 1;
+        var sc = Math.min(recMaxW / nw, recMaxH / nh, 1);
+        var dw = Math.max(1, Math.round(nw * sc));
+        var dh = Math.max(1, Math.round(nh * sc));
+        var blockH = 28 + dh + 18;
+        recDrawList.push({
+          label: entry.label,
+          img: img,
+          dw: dw,
+          dh: dh,
+          blockH: blockH
+        });
+        contentH += blockH;
       }
     }
 
@@ -1530,6 +1684,41 @@ window.app = (function () {
       ctx.fillText(it.text, boxX + boxPadX, y - 9, maxW);
     }
 
+    if (recDrawList.length) {
+      y += 12;
+      ctx.beginPath();
+      ctx.moveTo(boxX + boxPadX, y);
+      ctx.lineTo(boxX + boxW - boxPadX, y);
+      ctx.strokeStyle = "#e5e2d9";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      y += 14;
+
+      for (var d = 0; d < recDrawList.length; d++) {
+        var rd = recDrawList[d];
+        ctx.font = fontRecTitle;
+        ctx.fillStyle = "#5c4000";
+        ctx.fillText("🧾 " + rd.label, boxX + boxPadX, y + 16, boxW - boxPadX * 2);
+
+        var imgX = boxX + Math.round((boxW - rd.dw) / 2);
+        var imgY = y + 24;
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(imgX, imgY, rd.dw, rd.dh, 10);
+        ctx.clip();
+        ctx.drawImage(rd.img, imgX, imgY, rd.dw, rd.dh);
+        ctx.restore();
+
+        ctx.strokeStyle = "#e0ddd3";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(imgX, imgY, rd.dw, rd.dh, 10);
+        ctx.stroke();
+
+        y += rd.blockH;
+      }
+    }
+
     var tsText = formatNowTimestamp();
     ctx.save();
     ctx.font = fontTime;
@@ -1552,9 +1741,25 @@ window.app = (function () {
     var modal = byId("imageModal");
     var imgEl = byId("settlementImgPreview");
     if (!modal || !imgEl) return;
-    var url = renderSettlementCanvas();
-    imgEl.src = url;
-    modal.classList.add("open");
+
+    var rawRecs = collectAllReceipts();
+    if (!rawRecs.length) {
+      imgEl.src = renderSettlementCanvas([]);
+      modal.classList.add("open");
+      return;
+    }
+
+    Promise.all(rawRecs.map(function (item) {
+      return loadImageFromSrc(item.rec.src).then(function (img) {
+        return { label: item.label, img: img };
+      });
+    })).then(function (loaded) {
+      imgEl.src = renderSettlementCanvas(loaded);
+      modal.classList.add("open");
+    }).catch(function () {
+      imgEl.src = renderSettlementCanvas([]);
+      modal.classList.add("open");
+    });
   }
 
   function closeImageModal() {
@@ -1599,7 +1804,7 @@ window.app = (function () {
   }
 
   function saveSettlementImage() {
-    var url = generatedDataUrl || renderSettlementCanvas();
+    var url = generatedDataUrl || renderSettlementCanvas([]);
     var a = document.createElement("a");
     a.href = url;
     a.download = buildFileName();
@@ -1651,7 +1856,7 @@ window.app = (function () {
       return;
     }
 
-    var url = generatedDataUrl || renderSettlementCanvas();
+    var url = generatedDataUrl || renderSettlementCanvas([]);
     fetch(url).then(function (r) { return r.blob(); }).then(function (blob) {
       generatedBlob = blob;
       handleBlob(blob);
