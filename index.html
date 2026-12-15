@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f4b942">
+<meta name="theme-color" content="#7a2e3a">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://choilangkk-svg.github.io/ggulbam-calc/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>">
@@ -46,9 +46,30 @@
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.7/kakao.min.js" crossorigin="anonymous"></script>
 <title>모임 엔빵 계산기 (Project by 저기)</title>
 <style>
-:root{font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;color:#222;background:#f6f6f4}
+:root{
+  --burgundy:#7a2e3a;
+  --burgundy-deep:#5c202a;
+  --burgundy-soft:rgba(122,46,58,0.14);
+  font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;
+  color:#222;
+  background:#f6f6f4;
+}
 *{box-sizing:border-box}
-body{margin:0;padding:16px;max-width:560px;margin:auto;padding-bottom:44px}
+html{
+  min-height:100%;
+  border:6px solid var(--burgundy);
+  background:#f6f6f4;
+}
+body{
+  margin:0;
+  padding:16px;
+  max-width:560px;
+  min-height:calc(100vh - 12px);
+  margin-left:auto;
+  margin-right:auto;
+  padding-bottom:44px;
+  box-shadow:inset 0 0 0 2px var(--burgundy-soft);
+}
 .top-header{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin:8px 0 14px}
 .title-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0}
 h1{font-size:20px;margin:0;line-height:1.35;display:flex;align-items:baseline;justify-content:flex-start;text-align:left;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
