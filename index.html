@@ -68,7 +68,14 @@ h1{font-size:20px;margin:0;line-height:1.35;display:flex;align-items:baseline;ju
 .visitor-badge{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin:0 auto;padding:5px 12px;border-radius:999px;background:#fff;border:1px solid #e2e0d8;font-size:12px;color:#555;box-shadow:0 1px 4px rgba(0,0,0,.04);white-space:nowrap}
 .visitor-badge strong{color:#191919;font-weight:750}
 .visitor-sep{color:#d4d2ca}
-.panel{background:#fff;border:1px solid #e5e5e5;border-radius:18px;padding:15px;margin:11px 0;box-shadow:0 2px 8px #00000008}
+
+.panel{background:#fff;border:1.5px solid #e2e0d8;border-top:4px solid #e5b84b;border-radius:18px;padding:15px;margin:11px 0;box-shadow:0 2px 8px #00000008}
+.panel-info{border-color:#ead8a8;border-top-color:#e5a51d}
+.panel-unit{border-color:#bfe2dc;border-top-color:#349488}
+.panel-members{border-color:#c6daf7;border-top-color:#4285e4}
+.panel-rounds{border-color:#f2c7bc;border-top-color:#dc684e}
+.panel-kakao{border-color:#eedb8c;border-top-color:#e6b800}
+
 .panel-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .head-actions{display:flex;align-items:center;flex-wrap:wrap;gap:5px;max-width:100%}
 label{font-weight:700;font-size:14px;display:block;margin-bottom:8px}
@@ -118,13 +125,13 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#e5a51d;backgr
 .btn{font:inherit;cursor:pointer;border:1px solid #ddd;border-radius:10px;background:#fff;padding:10px 12px;color:#222;font-weight:600;font-size:14px;touch-action:manipulation}
 .btn-accent{background:#fff2d1;border:1px solid #e5a51d;font-weight:750}
 .member-list{display:flex;flex-wrap:wrap;gap:6px}
-.chip{display:inline-flex;align-items:center;gap:6px;background:#f4f4f2;border:1px solid #e0e0dc;border-radius:999px;padding:6px 11px;font-size:13px;font-weight:650}
-.chip button{border:0;background:none;color:#888;font-size:15px;padding:0;cursor:pointer;line-height:1}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#eef4fc;border:1px solid #bfd5f2;color:#1b3c6b;border-radius:999px;padding:6px 11px;font-size:13px;font-weight:650}
+.chip button{border:0;background:none;color:#5a759c;font-size:15px;padding:0;cursor:pointer;line-height:1}
 .empty-hint{font-size:13px;color:#888;padding:4px 0}
 
-.round-card{border:1px solid #e6e4de;background:#fcfcfa;border-radius:14px;padding:13px;margin-bottom:10px}
+.round-card{border:1.5px solid #ecc6bc;border-left:4px solid #dc684e;background:#fcfcfa;border-radius:14px;padding:13px;margin-bottom:10px}
 .round-top{display:flex;align-items:center;gap:6px;margin-bottom:10px}
-.round-badge{background:#222;color:#fff;font-size:12px;font-weight:750;padding:5px 9px;border-radius:8px;white-space:nowrap}
+.round-badge{background:#dc684e;color:#fff;font-size:12px;font-weight:750;padding:5px 9px;border-radius:8px;white-space:nowrap}
 .round-place{flex:1;min-width:0}
 .round-del{padding:7px 9px;font-size:12px;color:#888;background:#fff;border-radius:8px}
 .sub-label{font-size:12px;font-weight:700;color:#555;margin:8px 0 6px;display:flex;justify-content:space-between;align-items:center}
@@ -134,7 +141,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#e5a51d;backgr
 
 .payer-row{display:flex;align-items:center;gap:6px;margin-bottom:6px}
 .payer-row select{flex:1 1 auto;min-width:100px}
-.payer-row input[type=number]{flex:0 0 124px;width:124px;min-width:96px;text-align:right}
+.payer-row input.amt-input{flex:0 0 132px;width:132px;min-width:104px;text-align:right;font-variant-numeric:tabular-nums}
 .payer-del{padding:8px 9px;font-size:12px;color:#888;border-radius:8px}
 .round-extra-head{margin-top:16px;padding-top:10px;border-top:1px dashed #eceae3}
 .round-extra-title{display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none}
@@ -144,7 +151,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#e5a51d;backgr
 .round-extra.collapsed{display:none}
 .round-extra-row{display:flex;align-items:center;gap:6px;margin-bottom:6px}
 .round-extra-memo{flex:1 1 auto;min-width:100px;text-align:left !important}
-.round-extra-row input[type=number]{flex:0 0 124px;width:124px;min-width:96px;text-align:right}
+.round-extra-row input.amt-input{flex:0 0 132px;width:132px;min-width:104px;text-align:right;font-variant-numeric:tabular-nums}
 .extra-del{padding:8px 9px;font-size:12px;color:#888;border-radius:8px}
 
 .receipt-sec{margin-top:14px;padding-top:10px;border-top:1px dashed #eceae3}
@@ -163,9 +170,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#e5a51d;backgr
 .surplus-row select{padding:7px 26px 7px 9px;font-size:13px;border-radius:8px;flex:0 0 auto}
 .surplus-hint{color:#7a5800;font-size:12px;line-height:1.4;margin-top:5px}
 
-.preview{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;background:#f4f4f2;padding:14px;border-radius:12px;line-height:1.65;min-height:110px;font-size:14px}
+.preview{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;background:#fffdf4;border:1.5px solid #edd982;padding:14px;border-radius:12px;line-height:1.65;min-height:110px;font-size:14px}
 .btn-group{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.kakao{background:#fee500;color:#191919;border:0;font-weight:750;padding:13px;border-radius:12px;cursor:pointer;font:inherit;touch-action:manipulation}
+.kakao{background:#fee500;color:#191919;border:1px solid #e0c800;font-weight:750;padding:13px;border-radius:12px;cursor:pointer;font:inherit;touch-action:manipulation}
 .primary{background:#222;color:#fff;border:0;font-weight:750;padding:13px;border-radius:12px;cursor:pointer;font:inherit;touch-action:manipulation}
 .secondary{width:100%;margin-top:10px;padding:11px;border-radius:12px}
 #reset{margin-bottom:2px}
@@ -217,7 +224,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#e5a51d;backgr
   </div>
 </div>
 
-<section class="panel">
+<section class="panel panel-info">
   <div class="panel-head" style="margin-bottom:14px">
     <label>모임 기본 정보</label>
     <a class="cafe-link" href="https://cafe.naver.com/pcxmania" target="_blank" rel="noopener noreferrer">꿀밤 카페 바로 가기 🐝</a>
@@ -230,7 +237,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#e5a51d;backgr
   <textarea id="commonNote" class="note-area" rows="1" placeholder="전달사항 (예: 입금은 닉네임으로 부탁드려요)" oninput="app.autoResizeNote();app.preview()"></textarea>
 </section>
 
-<section class="panel">
+<section class="panel panel-unit">
   <div class="panel-head">
     <label>단위 올림 / 절사 설정</label>
   </div>
@@ -249,7 +256,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#e5a51d;backgr
   <p class="note">1원 10원 100원 1,000원 단위로 올림 또는 절사가 적용됩니다. 결제자 엔빵은 참석자 엔빵 합계 기준으로 표시됩니다.</p>
 </section>
 
-<section class="panel">
+<section class="panel panel-members">
   <div class="panel-head">
     <label>참가 회원 (<span id="memberCount">0</span>명)</label>
   </div>
@@ -261,7 +268,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#e5a51d;backgr
   <div class="status-msg" id="memberStatus"></div>
 </section>
 
-<section class="panel">
+<section class="panel panel-rounds">
   <div class="panel-head">
     <label>차수별 내역 (총 <span id="roundCount">1</span>차)</label>
     <button type="button" class="btn btn-accent" id="addRoundBtn" onclick="app.addRound()">+ 차수 추가</button>
@@ -271,7 +278,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#e5a51d;backgr
   <div class="status-msg" id="roundStatus"></div>
 </section>
 
-<section class="panel">
+<section class="panel panel-kakao">
   <label>카카오톡 정산 발송 문구</label>
   <div class="preview" id="preview"></div>
   <div class="btn-group">
@@ -435,6 +442,17 @@ window.app = (function () {
     return Number(n || 0).toLocaleString("ko-KR");
   }
 
+  function parseAmt(v) {
+    var digits = String(v == null ? "" : v).replace(/[^0-9]/g, "");
+    return digits ? Number(digits) : 0;
+  }
+
+  function formatCommaInput(v) {
+    var digits = String(v == null ? "" : v).replace(/[^0-9]/g, "");
+    if (!digits) return "";
+    return Number(digits).toLocaleString("ko-KR");
+  }
+
   function getTodayKey() {
     var d = new Date();
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -548,8 +566,8 @@ window.app = (function () {
 
   function getRoundNet(r) {
     var extras = ensureExtras(r);
-    var tot = r.payers.reduce(function (s, p) { return s + (Number(p.amount) || 0); }, 0);
-    var disc = extras.reduce(function (s, ex) { return s + Math.max(0, Number(ex.amount) || 0); }, 0);
+    var tot = r.payers.reduce(function (s, p) { return s + parseAmt(p.amount); }, 0);
+    var disc = extras.reduce(function (s, ex) { return s + Math.max(0, parseAmt(ex.amount)); }, 0);
     var diff = tot - disc;
     var net = Math.max(0, diff);
     var surplus = Math.max(0, disc - tot);
@@ -557,7 +575,7 @@ window.app = (function () {
   }
 
   function formatExtraSummaryLabel(extras) {
-    var sum = extras.reduce(function (s, ex) { return s + Math.max(0, Number(ex.amount) || 0); }, 0);
+    var sum = extras.reduce(function (s, ex) { return s + Math.max(0, parseAmt(ex.amount)); }, 0);
     return sum > 0 ? ("차감액 " + fmt(sum)) : "차감액";
   }
 
@@ -808,14 +826,15 @@ window.app = (function () {
         sel.onchange = function () { p.name = sel.value; preview(); };
 
         var amt = document.createElement("input");
-        amt.type = "number";
-        amt.min = "0";
-        amt.step = "100";
+        amt.type = "text";
+        amt.className = "amt-input";
         amt.inputMode = "numeric";
         amt.placeholder = "금액 입력";
-        amt.value = p.amount;
+        amt.value = formatCommaInput(p.amount);
         amt.oninput = function () {
-          p.amount = amt.value;
+          var formatted = formatCommaInput(amt.value);
+          amt.value = formatted;
+          p.amount = formatted;
           updateSum(r, sumEl);
           renderSurplusBox();
           preview();
@@ -841,7 +860,7 @@ window.app = (function () {
 
       var extrasList = ensureExtras(r);
       var hasExtraData = extrasList.some(function (ex) {
-        return (Math.max(0, Number(ex.amount) || 0) > 0) || Boolean((ex.memo || "").trim());
+        return (Math.max(0, parseAmt(ex.amount)) > 0) || Boolean((ex.memo || "").trim());
       });
       if (typeof r.extraOpen !== "boolean") {
         r.extraOpen = hasExtraData;
@@ -906,14 +925,15 @@ window.app = (function () {
         };
 
         var discInp = document.createElement("input");
-        discInp.type = "number";
-        discInp.min = "0";
-        discInp.step = "100";
+        discInp.type = "text";
+        discInp.className = "amt-input";
         discInp.inputMode = "numeric";
         discInp.placeholder = "금액 입력";
-        discInp.value = ex.amount || "";
+        discInp.value = formatCommaInput(ex.amount);
         discInp.oninput = function () {
-          ex.amount = discInp.value;
+          var formatted = formatCommaInput(discInp.value);
+          discInp.value = formatted;
+          ex.amount = formatted;
           updateSum(r, sumEl);
           renderSurplusBox();
           preview();
@@ -1041,7 +1061,7 @@ window.app = (function () {
       var each = cnt > 0 ? roundAmt(rNet / cnt) : 0;
 
       r.payers.forEach(function (p) {
-        var a = Number(p.amount) || 0;
+        var a = parseAmt(p.amount);
         if (p.name && Object.prototype.hasOwnProperty.call(paid, p.name)) {
           paid[p.name] += a;
           if (a > 0) active[p.name] = true;
@@ -1060,12 +1080,12 @@ window.app = (function () {
       if (rSurplus > 0 || (rDisc > 0 && sMode && sMode !== "carry")) {
         if (sMode === "payer") {
           var roundPayers = r.payers.filter(function (p) {
-            return p.name && Object.prototype.hasOwnProperty.call(paid, p.name) && (Number(p.amount) || 0) > 0;
+            return p.name && Object.prototype.hasOwnProperty.call(paid, p.name) && parseAmt(p.amount) > 0;
           });
-          var pSum = roundPayers.reduce(function (s, p) { return s + (Number(p.amount) || 0); }, 0);
+          var pSum = roundPayers.reduce(function (s, p) { return s + parseAmt(p.amount); }, 0);
           if (roundPayers.length > 0 && pSum > 0) {
             roundPayers.forEach(function (p) {
-              var share = Math.round(rSurplus * ((Number(p.amount) || 0) / pSum));
+              var share = Math.round(rSurplus * (parseAmt(p.amount) / pSum));
               extraCredit[p.name] = (extraCredit[p.name] || 0) + share;
               active[p.name] = true;
             });
@@ -1093,10 +1113,10 @@ window.app = (function () {
 
       var pTag = r.place.trim() ? " (" + r.place.trim() + ")" : "";
       var exItems = info.extras.filter(function (ex) {
-        return (Math.max(0, Number(ex.amount) || 0) > 0) || Boolean((ex.memo || "").trim());
+        return (Math.max(0, parseAmt(ex.amount)) > 0) || Boolean((ex.memo || "").trim());
       }).map(function (ex) {
         var m = (ex.memo || "").trim();
-        var a = Math.max(0, Number(ex.amount) || 0);
+        var a = Math.max(0, parseAmt(ex.amount));
         var parts = [];
         if (m) parts.push(m);
         if (a > 0) parts.push(fmt(a) + "원");
@@ -1115,8 +1135,8 @@ window.app = (function () {
       }
 
       var payerItems = r.payers
-        .filter(function (p) { return (Number(p.amount) || 0) > 0 && (p.name || "").trim(); })
-        .map(function (p) { return (p.name || "").trim() + " (" + fmt(Number(p.amount) || 0) + "원)"; });
+        .filter(function (p) { return parseAmt(p.amount) > 0 && (p.name || "").trim(); })
+        .map(function (p) { return (p.name || "").trim() + " (" + fmt(parseAmt(p.amount)) + "원)"; });
       if (payerItems.length) {
         roundBlock.push("결제자: " + payerItems.join(", "));
       }
@@ -1605,7 +1625,7 @@ window.app = (function () {
   }
 
   function collectAllReceipts() {
-var list = [];
+    var list = [];
     rounds.forEach(function (r, rIdx) {
       var recs = ensureReceipts(r);
       recs.forEach(function (rec, recIdx) {
@@ -1989,7 +2009,6 @@ var list = [];
 (function () {
   var DB_URL = "https://ggulbam-calc-stats-default-rtdb.asia-southeast1.firebasedatabase.app";
   var NODE_PATH = "calcCounter";
-  var STORAGE_PREFIX = "ggulbam_calc_visited_";
 
   function getTodayKey() {
     var now = new Date();
@@ -2008,15 +2027,6 @@ var list = [];
 
   function initCalcCounter() {
     var todayStr = getTodayKey();
-    var visitedKey = STORAGE_PREFIX + todayStr;
-    var alreadyVisited = false;
-
-    try {
-      alreadyVisited = localStorage.getItem(visitedKey) === "1";
-    } catch (e) {
-      alreadyVisited = false;
-    }
-
     var baseUrl = DB_URL.replace(/\/+$/, "") + "/" + NODE_PATH;
 
     fetch(baseUrl + ".json")
@@ -2029,11 +2039,6 @@ var list = [];
         var currentTotal = Number(data.total || 0);
         var dailyMap = data.daily || {};
         var currentToday = Number(dailyMap[todayStr] || 0);
-
-        if (alreadyVisited) {
-          renderCounts(currentToday, currentTotal);
-          return null;
-        }
 
         var nextTotal = currentTotal + 1;
         var nextToday = currentToday + 1;
@@ -2050,9 +2055,6 @@ var list = [];
           body: JSON.stringify(patchBody)
         }).then(function (patchRes) {
           if (!patchRes.ok) throw new Error("PATCH failed");
-          try {
-            localStorage.setItem(visitedKey, "1");
-          } catch (e) {}
           renderCounts(nextToday, nextTotal);
         });
       })
