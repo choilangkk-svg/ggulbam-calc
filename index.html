@@ -516,7 +516,6 @@ select,input[type=date]{
 input[type=date]{position:relative}
 input[type=date]::-webkit-calendar-picker-indicator{position:absolute;top:0;right:0;width:28px;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
 input:focus,select:focus,textarea:focus{outline:none;border-color:#e5a51d;background-color:var(--input-focus-bg)}
-
 .note-area{width:100%;min-height:42px;padding:10px 11px;border:1px solid var(--input-bd);border-radius:10px;font:inherit;font-size:15px;line-height:1.45;background-color:var(--input-bg);color:var(--input-text);resize:none;overflow-y:hidden;display:block;min-width:0;max-width:100%}
 .row-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .row-2 > *{min-width:0;width:100%}
@@ -1848,11 +1847,15 @@ var names = raw.split(/[,\n]+/).map(function (s) { return s.trim(); }).filter(Bo
     byId("preview").textContent = out.join("\n");
   }
 
-  function autoResizeNote() {
+    function autoResizeNote() {
     var ta = byId("commonNote");
     if (!ta) return;
-    ta.style.height = "auto";
-    ta.style.height = Math.max(42, ta.scrollHeight) + "px";
+    if (!ta.value) {
+      ta.style.height = "42px";
+      return;
+    }
+    ta.style.height = "42px";
+    ta.style.height = Math.min(240, Math.max(42, ta.scrollHeight)) + "px";
   }
 
   function refresh() {
