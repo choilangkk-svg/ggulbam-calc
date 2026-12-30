@@ -1178,8 +1178,8 @@ window.app = (function () {
       inp.focus();
       return;
     }
-    var names = raw.split(/\s+/).map(function (s) { return s.trim(); }).filter(Boolean);
-    var added = [];
+var names = raw.split(/[,\n]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+        var added = [];
     var dup = [];
     names.forEach(function (name) {
       if (members.indexOf(name) !== -1) {
