@@ -720,7 +720,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#e5a51d;backgr
     <label>참가 회원 (<span id="memberCount">0</span>명)</label>
   </div>
   <div class="member-add">
-    <input id="newMember" type="text" placeholder="이름 입력 (예: 철수 영희 민수 — 띄어쓰기·쉼표 일괄추가)" onkeydown="if(event.key==='Enter'){event.preventDefault();app.addMember();}">
+<input id="newMember" type="text" placeholder="이름 입력 (예: 철수, 영희 쉼표로 일괄추가)" onkeydown="if(event.key==='Enter'){event.preventDefault();app.addMember();}">
     <button type="button" class="btn btn-accent" id="addMemberBtn" onclick="app.addMember()">+ 추가</button>
   </div>
   <div class="member-list" id="memberList"></div>
@@ -811,7 +811,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#e5a51d;backgr
       </div>
       <div class="guide-step">
         <div class="guide-step-title">3. 참가 회원 일괄 등록</div>
-        <p class="guide-step-desc">이름을 띄어쓰기나 쉼표(예: 철수 영희 민수)로 입력해 한 번에 여러 명을 추가할 수 있습니다.</p>
+        <p class="guide-step-desc">이름을 쉼표(예: 철수 영희 민수)로 입력해 한 번에 여러 명을 추가할 수 있습니다.</p>
       </div>
       <div class="guide-step">
         <div class="guide-step-title">4. 차수별 내역 및 빠른 금액 입력</div>
@@ -1214,7 +1214,7 @@ window.app = (function () {
       inp.focus();
       return;
     }
-    var names = raw.split(/[\s,/\n]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+var names = raw.split(/\s+/).map(function (s) { return s.trim(); }).filter(Boolean);
     var added = [];
     var dup = [];
     names.forEach(function (name) {
