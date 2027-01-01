@@ -144,6 +144,16 @@
   --del-bg:#fff;
   --del-bd:#ddd;
   --del-text:#888;
+  --round-del-bg:#fff1ef;
+  --round-del-bd:#e05245;
+  --round-del-text:#c62828;
+  --round-del-hover:#ffe0dc;
+  --extra-toggle-bg:#f4f3ee;
+  --extra-toggle-bd:#e2e0d8;
+  --extra-toggle-text:#444;
+  --extra-toggle-hover:#eceae2;
+  --extra-toggle-badge-bg:#fff2d1;
+  --extra-toggle-badge-text:#8a5600;
   --sub-label:#555;
   --text-act:#b87b00;
   --att-bg:#fff;
@@ -277,6 +287,16 @@
     --del-bg:#2a2e38;
     --del-bd:#3e4454;
     --del-text:#b2b9c7;
+    --round-del-bg:#422020;
+    --round-del-bd:#e05d55;
+    --round-del-text:#ff9e99;
+    --round-del-hover:#542828;
+    --extra-toggle-bg:#282c36;
+    --extra-toggle-bd:#3e4454;
+    --extra-toggle-text:#d5dae5;
+    --extra-toggle-hover:#313643;
+    --extra-toggle-badge-bg:#3d3014;
+    --extra-toggle-badge-text:#ffe299;
     --sub-label:#bcc3d1;
     --text-act:#f5c14d;
     --att-bg:#262a34;
@@ -408,6 +428,16 @@ html[data-theme="dark"]{
   --del-bg:#2a2e38;
   --del-bd:#3e4454;
   --del-text:#b2b9c7;
+  --round-del-bg:#422020;
+  --round-del-bd:#e05d55;
+  --round-del-text:#ff9e99;
+  --round-del-hover:#542828;
+  --extra-toggle-bg:#282c36;
+  --extra-toggle-bd:#3e4454;
+  --extra-toggle-text:#d5dae5;
+  --extra-toggle-hover:#313643;
+  --extra-toggle-badge-bg:#3d3014;
+  --extra-toggle-badge-text:#ffe299;
   --sub-label:#bcc3d1;
   --text-act:#f5c14d;
   --att-bg:#262a34;
@@ -549,8 +579,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#e5a51d;backgr
 .round-top{display:flex;align-items:center;gap:6px;margin-bottom:10px}
 .round-badge{background-color:#c84b31;color:#fff;font-size:12px;font-weight:750;padding:5px 9px;border-radius:8px;white-space:nowrap}
 .round-place{flex:1;min-width:0}
-.round-del,.payer-del,.extra-del{background-color:var(--del-bg);border-color:var(--del-bd);color:var(--del-text);border-radius:8px}
-.round-del{padding:7px 9px;font-size:12px}
+.payer-del,.extra-del{background-color:var(--del-bg);border-color:var(--del-bd);color:var(--del-text);border-radius:8px}
+.round-del{background-color:var(--round-del-bg);border:1.5px solid var(--round-del-bd);color:var(--round-del-text);border-radius:9px;padding:8px 11px;font-size:12.5px;font-weight:750;white-space:nowrap;flex-shrink:0}
+.round-del:hover{background-color:var(--round-del-hover)}
 .sub-label{font-size:12px;font-weight:700;color:var(--sub-label);margin:8px 0 6px;display:flex;justify-content:space-between;align-items:center}
 .text-action-btn{border:0;background:none;color:var(--text-act);font-size:12px;font-weight:700;cursor:pointer;padding:2px 0;font-family:inherit;touch-action:manipulation}
 .attend-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
@@ -568,12 +599,21 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#e5a51d;backgr
 .quick-amt-btn{flex:1;padding:6px 4px;border-radius:8px;border:1px solid var(--quick-bd);background-color:var(--quick-bg);color:var(--quick-text);font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;touch-action:manipulation;white-space:nowrap}
 .quick-amt-btn:active{transform:scale(.96)}
 
-.round-extra-head{margin-top:14px;padding-top:10px;border-top:1px dashed var(--dashed-bd)}
-.round-extra{margin-top:6px}
+.round-extra-sec{margin-top:12px;padding-top:10px;border-top:1px dashed var(--dashed-bd)}
+.extra-toggle-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;border-radius:10px;border:1px solid var(--extra-toggle-bd);background-color:var(--extra-toggle-bg);color:var(--extra-toggle-text);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;touch-action:manipulation;text-align:left}
+.extra-toggle-btn:hover{background-color:var(--extra-toggle-hover)}
+.extra-toggle-btn:active{transform:scale(.99)}
+.extra-toggle-left{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+.extra-toggle-badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;background-color:var(--extra-toggle-badge-bg);color:var(--extra-toggle-badge-text);font-size:11px;font-weight:750;white-space:nowrap}
+.extra-toggle-arrow{font-size:11.5px;font-weight:750;color:var(--text-act);white-space:nowrap;flex-shrink:0}
+.round-extra-body{display:none;margin-top:8px}
+.round-extra-body.open{display:block}
+.round-extra{margin-top:0}
 .round-extra-row{display:flex;align-items:center;gap:6px;margin-bottom:6px}
 .round-extra-memo{flex:1 1 auto;min-width:96px;text-align:left !important}
 .round-extra-row input.amt-input{flex:0 0 132px;width:132px;min-width:104px;text-align:right;font-variant-numeric:tabular-nums}
 .extra-del{padding:8px 9px;font-size:12px}
+.extra-add-row{display:flex;justify-content:flex-end;margin-top:2px}
 
 .receipt-sec{margin-top:12px;padding-top:10px;border-top:1px dashed var(--dashed-bd)}
 .receipt-upload-btn{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:8px;background-color:var(--rec-btn-bg);border:1px solid var(--rec-btn-bd);color:var(--rec-btn-text);font-size:12px;font-weight:700;cursor:pointer;touch-action:manipulation}
@@ -778,7 +818,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#e5a51d;backgr
       </div>
       <div class="guide-step">
         <div class="guide-step-title">4. 차수별 내역 및 빠른 금액 입력</div>
-        <p class="guide-step-desc">금액 입력란을 터치하면 +1만/+5만/+10만 빠른 버튼이 열립니다. 차감 항목(찬조/할인/선입금)과 영수증 사진도 첨부할 수 있습니다.</p>
+        <p class="guide-step-desc">금액 입력란을 터치하면 +1만/+5만/+10만 빠른 버튼이 열립니다. 차감 항목(찬조/할인/선입금)은 필요할 때 펼쳐서 입력할 수 있으며, 영수증 사진도 첨부할 수 있습니다.</p>
       </div>
       <div class="guide-step">
         <div class="guide-step-title">5. 자동 임시저장 및 공유</div>
@@ -1050,11 +1090,16 @@ window.app = (function () {
           if (Array.isArray(d.members)) members = d.members.filter(Boolean);
           if (Array.isArray(d.rounds) && d.rounds.length) {
             rounds = d.rounds.map(function (r) {
+              var loadedExtras = (Array.isArray(r.extras) && r.extras.length) ? r.extras : [{ memo: "", amount: "" }];
+              var hasSavedExtra = loadedExtras.some(function (ex) {
+                return parseAmt(ex.amount) > 0 || Boolean((ex.memo || "").trim());
+              });
               return {
                 place: r.place || "",
                 attendees: Array.isArray(r.attendees) ? r.attendees : members.slice(),
                 payers: (Array.isArray(r.payers) && r.payers.length) ? r.payers : [{ name: members[0] || "", amount: "" }],
-                extras: (Array.isArray(r.extras) && r.extras.length) ? r.extras : [{ memo: "", amount: "" }],
+                extras: loadedExtras,
+                extraOpen: hasSavedExtra,
                 receipts: [],
                 surplusMode: normalizeSurplusMode(r.surplusMode)
               };
@@ -1076,6 +1121,7 @@ window.app = (function () {
       attendees: members.slice(),
       payers: [{ name: members[0] || "", amount: "" }],
       extras: [{ memo: "", amount: "" }],
+      extraOpen: false,
       receipts: [],
       surplusMode: "carry"
     };
@@ -1177,8 +1223,8 @@ window.app = (function () {
       inp.focus();
       return;
     }
-var names = raw.split(/[,\n]+/).map(function (s) { return s.trim(); }).filter(Boolean);
-        var added = [];
+    var names = raw.split(/[,\n]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+    var added = [];
     var dup = [];
     names.forEach(function (name) {
       if (members.indexOf(name) !== -1) {
@@ -1283,7 +1329,8 @@ var names = raw.split(/[,\n]+/).map(function (s) { return s.trim(); }).filter(Bo
         var del = document.createElement("button");
         del.type = "button";
         del.className = "btn round-del";
-        del.textContent = "삭제";
+        del.textContent = "✕ 삭제";
+        del.setAttribute("aria-label", (rIdx + 1) + "차 삭제");
         del.onclick = function () {
           rounds.splice(rIdx, 1);
           refresh();
@@ -1513,23 +1560,60 @@ var names = raw.split(/[,\n]+/).map(function (s) { return s.trim(); }).filter(Bo
         payWrap.appendChild(block);
       });
 
-      /* 차감 항목 영역 */
+      /* 차감 항목 영역 (접기/펼치기) */
       var extrasList = ensureExtras(r);
-      var extraLbl = document.createElement("div");
-      extraLbl.className = "sub-label round-extra-head";
-      var extraSpan = document.createElement("span");
-      extraSpan.textContent = "찬조/할인/선입금 (총액에서 차감)";
-      var addEx = document.createElement("button");
-      addEx.type = "button";
-      addEx.className = "text-action-btn";
-      addEx.textContent = "+ 항목 추가";
-      addEx.onclick = function () {
-        extrasList.push({ memo: "", amount: "" });
-        renderRounds();
-        onFieldChange();
+      var isExtraOpen = Boolean(r.extraOpen);
+
+      var extraSec = document.createElement("div");
+      extraSec.className = "round-extra-sec";
+
+      var extraToggleBtn = document.createElement("button");
+      extraToggleBtn.type = "button";
+      extraToggleBtn.className = "extra-toggle-btn";
+      extraToggleBtn.setAttribute("aria-expanded", String(isExtraOpen));
+
+      var extraToggleLeft = document.createElement("span");
+      extraToggleLeft.className = "extra-toggle-left";
+      var extraTitleText = document.createElement("span");
+      extraTitleText.textContent = "찬조/할인/선입금 차감";
+      var extraBadge = document.createElement("span");
+      extraBadge.className = "extra-toggle-badge";
+
+      extraToggleLeft.appendChild(extraTitleText);
+      extraToggleLeft.appendChild(extraBadge);
+
+      var extraArrow = document.createElement("span");
+      extraArrow.className = "extra-toggle-arrow";
+      extraArrow.textContent = isExtraOpen ? "접기 ▴" : "펼치기 ▾";
+
+      extraToggleBtn.appendChild(extraToggleLeft);
+      extraToggleBtn.appendChild(extraArrow);
+
+      var extraBody = document.createElement("div");
+      extraBody.className = "round-extra-body" + (isExtraOpen ? " open" : "");
+
+      function updateExtraBadge() {
+        var info = getRoundNet(r);
+        var hasMemo = extrasList.some(function (ex) { return Boolean((ex.memo || "").trim()); });
+        if (info.disc > 0) {
+          extraBadge.textContent = "-" + fmt(info.disc) + "원";
+          extraBadge.style.display = "inline-flex";
+        } else if (hasMemo) {
+          extraBadge.textContent = "메모 입력됨";
+          extraBadge.style.display = "inline-flex";
+        } else {
+          extraBadge.textContent = "";
+          extraBadge.style.display = "none";
+        }
+      }
+      updateExtraBadge();
+
+      extraToggleBtn.onclick = function () {
+        r.extraOpen = !r.extraOpen;
+        extraBody.classList.toggle("open", r.extraOpen);
+        extraArrow.textContent = r.extraOpen ? "접기 ▴" : "펼치기 ▾";
+        extraToggleBtn.setAttribute("aria-expanded", String(r.extraOpen));
       };
-      extraLbl.appendChild(extraSpan);
-      extraLbl.appendChild(addEx);
 
       var discBox = document.createElement("div");
       discBox.className = "round-extra";
@@ -1542,7 +1626,11 @@ var names = raw.split(/[,\n]+/).map(function (s) { return s.trim(); }).filter(Bo
         memoInp.className = "round-extra-memo";
         memoInp.placeholder = "메모 (예: 찬조, 할인, 선입금)";
         memoInp.value = ex.memo || "";
-        memoInp.oninput = function () { ex.memo = memoInp.value; onFieldChange(); };
+        memoInp.oninput = function () {
+          ex.memo = memoInp.value;
+          updateExtraBadge();
+          onFieldChange();
+        };
 
         var discInp = document.createElement("input");
         discInp.type = "text";
@@ -1556,6 +1644,7 @@ var names = raw.split(/[,\n]+/).map(function (s) { return s.trim(); }).filter(Bo
           ex.amount = formatted;
           updateSum(r, sumEl);
           renderSurplusBox();
+          updateExtraBadge();
           onFieldChange();
         };
 
@@ -1569,6 +1658,7 @@ var names = raw.split(/[,\n]+/).map(function (s) { return s.trim(); }).filter(Bo
           exDel.textContent = "×";
           exDel.onclick = function () {
             extrasList.splice(exIdx, 1);
+            r.extraOpen = true;
             renderRounds();
             onFieldChange();
           };
@@ -1576,6 +1666,25 @@ var names = raw.split(/[,\n]+/).map(function (s) { return s.trim(); }).filter(Bo
         }
         discBox.appendChild(discRow);
       });
+
+      var extraAddRow = document.createElement("div");
+      extraAddRow.className = "extra-add-row";
+      var addEx = document.createElement("button");
+      addEx.type = "button";
+      addEx.className = "text-action-btn";
+      addEx.textContent = "+ 차감 항목 추가";
+      addEx.onclick = function () {
+        extrasList.push({ memo: "", amount: "" });
+        r.extraOpen = true;
+        renderRounds();
+        onFieldChange();
+      };
+      extraAddRow.appendChild(addEx);
+
+      extraBody.appendChild(discBox);
+      extraBody.appendChild(extraAddRow);
+      extraSec.appendChild(extraToggleBtn);
+      extraSec.appendChild(extraBody);
 
       /* 영수증 영역 */
       var recsList = ensureReceipts(r);
@@ -1639,8 +1748,7 @@ var names = raw.split(/[,\n]+/).map(function (s) { return s.trim(); }).filter(Bo
       card.appendChild(attGrid);
       card.appendChild(payLbl);
       card.appendChild(payWrap);
-      card.appendChild(extraLbl);
-      card.appendChild(discBox);
+      card.appendChild(extraSec);
       card.appendChild(recSec);
       card.appendChild(sumEl);
       card.appendChild(surplusContainer);
@@ -1847,7 +1955,7 @@ var names = raw.split(/[,\n]+/).map(function (s) { return s.trim(); }).filter(Bo
     byId("preview").textContent = out.join("\n");
   }
 
-    function autoResizeNote() {
+  function autoResizeNote() {
     var ta = byId("commonNote");
     if (!ta) return;
     if (!ta.value) {
@@ -1872,6 +1980,7 @@ var names = raw.split(/[,\n]+/).map(function (s) { return s.trim(); }).filter(Bo
       attendees: prev ? prev.attendees.slice() : members.slice(),
       payers: [{ name: members[0] || "", amount: "" }],
       extras: [{ memo: "", amount: "" }],
+      extraOpen: false,
       receipts: [],
       surplusMode: "carry"
     });
